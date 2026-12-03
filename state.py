@@ -1,5 +1,8 @@
-
 from dataclasses import dataclass, field
+
+
+MAX_SEARCH_CALLS = 4
+MAX_FETCH_CALLS = 6
 
 
 @dataclass
@@ -13,7 +16,11 @@ class ResearchState:
     llm_calls: int = 0
     search_calls: int = 0
     fetch_calls: int = 0
+    max_rounds: int = 5
+    max_model_calls: int = 8
+    max_tool_calls: int = 10
 
     report: str = ""
     status: str = "running"
     need_more: bool = True
+    research_result: str = ""

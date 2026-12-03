@@ -1,4 +1,3 @@
-
 from model_client import chat
 from state import ResearchState
 
@@ -11,12 +10,13 @@ def call_llm(
     state: ResearchState,
     messages: list[dict],
     tools=None,
-    max_calls: int = 8
+    max_calls: int | None = None
 ) -> dict:
-
-    if state.llm_calls >= max_calls:
+    limit = state.max_model_calls
+    if max_calls is not None:
+        limit = min(limit, max_calls)
+    if state.llm_calls >= limit:
         raise BudgetExceeded("LLM调用次数已耗尽")
 
     state.llm_calls += 1
-
     return chat(messages, tools=tools)

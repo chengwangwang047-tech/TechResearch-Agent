@@ -44,25 +44,3 @@ def fetch(page_url: str) -> dict:
         "url": page_url,
         "content": data["content"]
     }
-
-
-if __name__ == "__main__":
-    results = search(
-        "Redisson lock watchdog site:redisson.pro",
-        3
-    )
-
-    for i, item in enumerate(results, start=1):
-        print(f"{i}. {item['title']}")
-        print(item["url"])
-
-    if results:
-        page = fetch(results[0]["url"])
-
-        print("\n===== 网页读取结果 =====")
-        print("标题：", page["title"])
-        print("来源：", page["url"])
-        print("正文字符数：", len(page["content"]))
-        print(page["content"][:2000])
-    else:
-        print("没有找到搜索结果")
