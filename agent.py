@@ -1,9 +1,21 @@
 import json
+import math
+import time
 from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from budget import BudgetExceeded, call_llm
+from http_client import (
+    FatalError,
+    RetryableError,
+    TaskTimeout,
+    remaining_seconds,
+    require_sync_context,
+    wait_before_retry,
+)
 from planner import generate_plan
 from reporter import generate_report
 from state import MAX_FETCH_CALLS, MAX_SEARCH_CALLS, ResearchState
@@ -11,7 +23,77 @@ from tool_schema import TOOLS
 from tools import fetch, search
 
 
+def task_deadline(state: ResearchState) -> float:
+    if state.deadline is not None:
+        if not math.isfinite(state.deadline):
+            raise ValueError("deadline 必须为有限数值")
+        return state.deadline
+    if not math.isfinite(state.max_seconds) or state.max_seconds < 0:
+        raise ValueError("max_seconds 必须为非负有限数值")
+    return time.monotonic() + state.max_seconds
+
+
+def call_tool(state: ResearchState, name: str, argument: str):
+
+    if name == "search":
+        func = search
+        counter = "search_calls"
+        limit = MAX_SEARCH_CALLS
+        error = "搜索次数已耗尽"
+
+    elif name == "fetch":
+        func = fetch
+        counter = "fetch_calls"
+        limit = MAX_FETCH_CALLS
+        error = "网页读取次数已耗尽"
+
+    else:
+        raise ValueError("未知工具")
+
+    for attempt in range(2):
+        remaining_seconds(state.deadline)
+        used = getattr(state, counter)
+
+        if used >= limit:
+            raise BudgetExceeded(error)
+
+        if state.search_calls + state.fetch_calls >= state.max_tool_calls:
+            raise BudgetExceeded("达到工具调用预算限制")
+
+        setattr(state, counter, used + 1)
+
+        try:
+            return func(argument, deadline=state.deadline)
+
+        except RetryableError as e:
+            remaining_seconds(state.deadline)
+            if attempt == 1:
+                raise
+
+            if getattr(state, counter) >= limit:
+                raise BudgetExceeded(f"{error}：{e}") from e
+
+            if state.search_calls + state.fetch_calls >= state.max_tool_calls:
+                raise BudgetExceeded(f"达到工具调用预算限制：{e}") from e
+
+            wait_before_retry(e, state.deadline)
+
+
+def is_web_url(url: str) -> bool:
+    try:
+        parts = urlsplit(url)
+        return (
+            parts.scheme in ("https", "http")
+            and bool(parts.hostname)
+            and parts.username is None
+            and parts.password is None
+        )
+    except ValueError:
+        return False
+
+
 def execute_tool(state: ResearchState, tool_call: dict) -> dict:
+    remaining_seconds(state.deadline)
     try:
         name = tool_call["function"]["name"]
         args = json.loads(
@@ -30,14 +112,15 @@ def execute_tool(state: ResearchState, tool_call: dict) -> dict:
             if set(args) != {"query"} or not isinstance(query, str) or not query.strip():
                 return {"error": "search 参数非法"}
 
-            if state.search_calls >= MAX_SEARCH_CALLS:
-                return {"error": "搜索次数已耗尽"}
-
-            state.search_calls += 1
-            results = search(query)
+            results = call_tool(state, "search", query)
 
             if not results:
                 return {"error": "没有找到搜索结果"}
+
+            for item in results:
+                url = item.get("url")
+                if isinstance(url, str) and is_web_url(url):
+                    state.allowed_urls.add(url)
 
             return {"results": results}
 
@@ -47,11 +130,20 @@ def execute_tool(state: ResearchState, tool_call: dict) -> dict:
             if set(args) != {"url"} or not isinstance(url, str) or not url.strip():
                 return {"error": "fetch 参数非法"}
 
-            if state.fetch_calls >= MAX_FETCH_CALLS:
-                return {"error": "网页读取次数已耗尽"}
+            if url not in state.allowed_urls:
+                return {"error": "URL 未登记"}
+            if not is_web_url(url):
+                return {"error": "仅允许读取不含凭证的 HTTP(S) URL"}
 
-            state.fetch_calls += 1
-            result = fetch(url)
+            existing = next(
+                (item for item in state.evidence if item["url"] == url),
+                None
+            )
+
+            if existing is not None:
+                return {**existing, "cached": True}
+
+            result = call_tool(state, "fetch", url)
 
             if "error" in result:
                 return result
@@ -61,28 +153,30 @@ def execute_tool(state: ResearchState, tool_call: dict) -> dict:
             if not isinstance(content, str) or not content.strip():
                 return {"error": "未获取有效网页正文"}
 
-            existing = next(
-                (item for item in state.evidence if item["url"] == url),
-                None
-            )
+            title = result.get("title")
+            evidence = {
+                "source_id": f"S{len(state.evidence) + 1}",
+                "title": title.strip() if isinstance(title, str) and title.strip() else url,
+                "url": url,
+                "content": content,
+                "fetched_at": datetime.now(timezone.utc).isoformat()
+            }
 
-            if existing is None:
-                existing = {
-                    "source_id": f"S{len(state.evidence) + 1}",
-                    "title": result["title"],
-                    "url": url,
-                    "content": content
-                }
-                state.evidence.append(existing)
+            state.evidence.append(evidence)
 
-            return {**result, "source_id": existing["source_id"]}
+            return {**evidence, "cached": False}
 
         else:
             return {"error": f"未知工具: {name}"}
 
+    except (FatalError, TaskTimeout):
+        raise
+
+    except (BudgetExceeded, RetryableError) as e:
+        return {"error": str(e)}
+
     except Exception as e:
         return {"error": f"工具执行失败: {type(e).__name__}"}
-
 
 def stop(state: ResearchState, status: str, reason: str) -> dict:
     return {
@@ -94,16 +188,20 @@ def stop(state: ResearchState, status: str, reason: str) -> dict:
 
 
 def plan_node(state: ResearchState) -> dict:
-    work = replace(state)
+    work = replace(state, deadline=task_deadline(state))
+    update = {"deadline": work.deadline}
     try:
         plan = generate_plan(work)
-    except BudgetExceeded as e:
-        return stop(work, "limited", str(e))
+    except (BudgetExceeded, TaskTimeout) as e:
+        return {**update, **stop(work, "limited", str(e))}
+    except (FatalError, RetryableError) as e:
+        return {**update, **stop(work, "failed", str(e))}
     except Exception as e:
-        return stop(work, "failed", f"研究计划生成失败：{type(e).__name__}")
+        return {**update, **stop(work, "failed", f"研究计划生成失败：{type(e).__name__}")}
 
     print("研究计划：", plan)
     return {
+        **update,
         "plan": plan,
         "llm_calls": work.llm_calls,
         "messages": [
@@ -130,6 +228,11 @@ def plan_node(state: ResearchState) -> dict:
 
 def decide_node(state: ResearchState) -> dict:
     work = replace(state)
+    try:
+        remaining_seconds(state.deadline)
+    except TaskTimeout as e:
+        return stop(work, "limited", str(e))
+
     research_limit = state.max_model_calls - 1
     if state.llm_calls >= research_limit:
         return stop(state, "limited", "研究阶段模型预算耗尽")
@@ -159,8 +262,10 @@ def decide_node(state: ResearchState) -> dict:
         print(f"结束原因：{finish_reason}")
         print(f"Token 用量：{result['usage']['total_tokens']}")
         tool_calls = message.get("tool_calls") or []
-    except BudgetExceeded as e:
+    except (BudgetExceeded, TaskTimeout) as e:
         return stop(work, "limited", str(e))
+    except (FatalError, RetryableError) as e:
+        return stop(work, "failed", str(e))
     except Exception as e:
         return stop(work, "failed", f"模型调用失败：{type(e).__name__}")
 
@@ -191,7 +296,7 @@ def decide_node(state: ResearchState) -> dict:
 
     if state.rounds >= state.max_rounds:
         return stop(work, "limited", "达到工具循环轮数上限")
-    if tool_count + len(tool_calls) > state.max_tool_calls:
+    if tool_count >= state.max_tool_calls and not state.evidence:
         return stop(work, "limited", "达到工具调用预算限制")
     if work.llm_calls >= research_limit:
         return stop(work, "limited", "研究阶段模型预算耗尽")
@@ -200,30 +305,75 @@ def decide_node(state: ResearchState) -> dict:
 
 
 def tools_node(state: ResearchState) -> dict:
-    work = replace(state, evidence=state.evidence.copy())
+    work = replace(
+        state,
+        evidence=state.evidence.copy(),
+        allowed_urls=state.allowed_urls.copy()
+    )
+
     replies = []
+    terminal_error = None
+
     for tool_call in state.messages[-1]["tool_calls"]:
-        result = execute_tool(work, tool_call)
-        print("工具执行状态：", "失败" if "error" in result else "成功")
+
+        if terminal_error is not None:
+            result = {"error": "任务已终止，工具未执行"}
+
+        else:
+            try:
+                result = execute_tool(work, tool_call)
+
+            except (FatalError, TaskTimeout) as e:
+                terminal_error = e
+                result = {"error": str(e)}
+
+        print(
+            "工具执行状态：",
+            "失败" if "error" in result else "成功"
+        )
+
         replies.append({
             "role": "tool",
             "tool_call_id": tool_call["id"],
             "content": json.dumps(result, ensure_ascii=False),
         })
 
-    return {
+    made_progress = (
+        len(work.evidence) > len(state.evidence)
+        or len(work.allowed_urls) > len(state.allowed_urls)
+    )
+    stalled_rounds = 0 if made_progress else state.stalled_rounds + 1
+    update = {
         "messages": [*state.messages, *replies],
         "evidence": work.evidence,
+        "allowed_urls": work.allowed_urls,
         "rounds": state.rounds + 1,
         "search_calls": work.search_calls,
         "fetch_calls": work.fetch_calls,
+        "stalled_rounds": stalled_rounds,
     }
+
+    if terminal_error is not None:
+        status = "limited" if isinstance(terminal_error, TaskTimeout) else "failed"
+        update.update(stop(work, status, str(terminal_error)))
+    elif work.search_calls + work.fetch_calls >= work.max_tool_calls:
+        update.update(stop(work, "limited", "达到工具调用预算限制"))
+    elif stalled_rounds >= 2:
+        update.update(stop(work, "limited", "连续两轮没有新增候选 URL 或正文证据"))
+
+    return update
 
 
 def report_node(state: ResearchState) -> dict:
     work = replace(state)
     report = generate_report(work, state.research_result)
-    return {"report": report, "status": work.status, "llm_calls": work.llm_calls}
+    return {
+        "report": report,
+        "status": work.status,
+        "llm_calls": work.llm_calls,
+        "need_more": work.need_more,
+        "research_result": work.research_result,
+    }
 
 
 def after_plan(state: ResearchState) -> Literal["research", "report"]:
@@ -232,6 +382,10 @@ def after_plan(state: ResearchState) -> Literal["research", "report"]:
 
 def after_decision(state: ResearchState) -> Literal["tool_batch", "report"]:
     return "tool_batch" if state.status == "running" else "report"
+
+
+def after_tools(state: ResearchState) -> Literal["research", "report"]:
+    return "research" if state.status == "running" else "report"
 
 
 def build_graph():
@@ -250,13 +404,18 @@ def build_graph():
     graph.add_conditional_edges(
         "decide", after_decision, {"tool_batch": "tools", "report": "reporter"}
     )
-    graph.add_edge("tools", "decide")
+    graph.add_conditional_edges(
+        "tools", after_tools, {"research": "decide", "report": "reporter"}
+    )
     graph.add_edge("reporter", END)
     return graph.compile()
 
 
 def run_agent(state: ResearchState) -> ResearchState:
-    result = build_graph().invoke(vars(state))
+    require_sync_context()
+    work = replace(state, deadline=task_deadline(state))
+    recursion_limit = max(25, 2 * min(work.max_rounds, work.max_model_calls) + 5)
+    result = build_graph().invoke(vars(work), config={"recursion_limit": recursion_limit})
     return ResearchState(**result)
 
 
