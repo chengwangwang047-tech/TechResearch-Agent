@@ -1,0 +1,289 @@
+{
+  "deployment": "Docker standalone Qdrant",
+  "url": "http://127.0.0.1:6333",
+  "before": {
+    "/": {
+      "status": 200,
+      "body": {
+        "title": "qdrant - vector search engine",
+        "version": "1.20.0",
+        "commit": "222b2e44ab1c3f17e8246396ead6558e45041df7"
+      }
+    },
+    "/healthz": {
+      "status": 200
+    },
+    "/readyz": {
+      "status": 200
+    },
+    "/dashboard/": {
+      "status": 200
+    },
+    "/collections": {
+      "status": 200,
+      "body": {
+        "result": {
+          "collections": [
+            {
+              "name": "techresearch_day5_v1"
+            }
+          ]
+        },
+        "status": "ok",
+        "time": 5.014e-06
+      }
+    },
+    "/collections/techresearch_day5_v1": {
+      "status": 200,
+      "body": {
+        "result": {
+          "status": "green",
+          "optimizer_status": "ok",
+          "indexed_vectors_count": 0,
+          "points_count": 50,
+          "segments_count": 8,
+          "config": {
+            "params": {
+              "vectors": {
+                "embedding_63e416f409398f815561fe2f": {
+                  "size": 512,
+                  "distance": "Cosine"
+                }
+              },
+              "shard_number": 1,
+              "replication_factor": 1,
+              "write_consistency_factor": 1,
+              "on_disk_payload": true
+            },
+            "hnsw_config": {
+              "m": 16,
+              "ef_construct": 100,
+              "full_scan_threshold": 10000,
+              "max_indexing_threads": 0,
+              "on_disk": false
+            },
+            "optimizer_config": {
+              "deleted_threshold": 0.2,
+              "vacuum_min_vector_number": 1000,
+              "default_segment_number": 0,
+              "max_segment_size": null,
+              "memmap_threshold": null,
+              "indexing_threshold": 10000,
+              "flush_interval_sec": 5,
+              "max_optimization_threads": null,
+              "prevent_unoptimized": null
+            },
+            "wal_config": {
+              "wal_capacity_mb": 32,
+              "wal_segments_ahead": 0,
+              "wal_retain_closed": 1
+            },
+            "quantization_config": null
+          },
+          "payload_schema": {},
+          "update_queue": {
+            "length": 0
+          },
+          "created_at": "2026-12-06T08:03:08.235Z"
+        },
+        "status": "ok",
+        "time": 0.000276459
+      }
+    },
+    "point_ids": [
+      "05bb14e4-b5e6-51d2-93b8-d18bacb51b6e",
+      "0a4b6856-cdee-56d1-ac48-156273181a3d",
+      "0d735814-08cd-5aec-8e35-dcc1b783d8fc",
+      "11eb5b88-a1ed-579d-a2cb-d9e34bb5a56b",
+      "17fd9a96-ba14-577c-9362-d34fa8cf7b06",
+      "1f2d538a-81c6-508f-ace8-f0f24ff39f0f",
+      "2b29fdd9-501f-5e2f-8d81-fbf396155438",
+      "32b81646-75e4-5601-8d56-0283b25edd06",
+      "33d863ae-7d88-5273-b04d-3186361d39a6",
+      "343a275b-666d-5b88-8499-85d205df26c6",
+      "3691ab0f-057a-5ec0-9d07-d5ac09aa9046",
+      "3c9d2088-9045-5b1d-b4fa-0a35fb66074d",
+      "435a3d53-b2ad-580b-a185-9832cc416246",
+      "43a7f27a-f8dc-5bf8-8d46-eb4a2030a7d4",
+      "48c51197-4cc3-54ef-b83d-128cf2e2f20b",
+      "4f04896f-6a22-590c-b260-557cd63ce896",
+      "578b7c46-3496-5800-8ec8-55af51d443d6",
+      "5e9c2698-2867-57ea-9eb8-5b34e0339445",
+      "60afc76c-6c08-53e7-854d-fd7dc37772a9",
+      "62cf03c7-d4c9-523d-8beb-672a3ef0c832",
+      "65bbfe0f-5c60-5089-b48b-1f960a499bb1",
+      "65e43be7-66ce-5813-9c16-337ecf198dde",
+      "674bc00b-8de5-534e-9fc6-7d7b95fb587c",
+      "6d57c75f-eca5-523f-bcda-6b556c5ba827",
+      "726470f7-2083-5310-88b1-a20040b47671",
+      "74b38695-ec06-581b-b1ec-18005ad17055",
+      "80d07dfc-1aff-5cf7-bac9-c51b5c56abad",
+      "8406869b-f308-57e4-823d-53a8c8fb1af2",
+      "8d8181a8-07da-58f1-8b9f-4afb427c1d04",
+      "97d77f5d-56bc-5e69-8046-a3625fe3ee6f",
+      "9d94371f-1172-5cec-a4cc-11898e1238e8",
+      "a4db9551-09fd-5e7a-bf40-842b7b5f6dee",
+      "aa543e16-0b88-55a3-907c-8964c9c695e9",
+      "b456ef6b-f4d2-58ab-b27d-06e3bb4e861e",
+      "b9a27046-fcbb-580a-bf5a-9614e9fd7131",
+      "be23148b-8731-5224-b681-b9fc916d441e",
+      "c1061bac-ed2c-5f15-9bfa-f6b9dc8dcdca",
+      "c27a4131-70a0-576b-a084-18b56b9b4dd2",
+      "c35feee5-b881-5eb6-9a52-363c38ca5510",
+      "c61d37be-3dd5-5700-86b1-1c0738acd378",
+      "c6ea08ca-d0fe-5ad6-980b-6b2cf51aad11",
+      "cca6a980-7208-5d94-9e38-f8095b1e84e3",
+      "cf431ef4-9653-5027-98e5-2d3477a6be0e",
+      "d4602129-64c0-5ec7-bac0-eae5c3e04abb",
+      "d8cf2464-f023-5244-a569-1f7cee4f4c2a",
+      "db8d88a6-1e79-5b39-ab91-769782a3f233",
+      "de10ebe7-1eb5-5600-9be2-0ecc6007e29d",
+      "e1a35abd-41f2-5270-99e2-c61526ddaece",
+      "f1ed02af-8483-5aa4-90f6-2a284d53e48a",
+      "fd1afb75-0e4d-5264-b595-e2f6f8221722"
+    ]
+  },
+  "after": {
+    "/": {
+      "status": 200,
+      "body": {
+        "title": "qdrant - vector search engine",
+        "version": "1.20.0",
+        "commit": "222b2e44ab1c3f17e8246396ead6558e45041df7"
+      }
+    },
+    "/healthz": {
+      "status": 200
+    },
+    "/readyz": {
+      "status": 200
+    },
+    "/dashboard/": {
+      "status": 200
+    },
+    "/collections": {
+      "status": 200,
+      "body": {
+        "result": {
+          "collections": [
+            {
+              "name": "techresearch_day5_v1"
+            }
+          ]
+        },
+        "status": "ok",
+        "time": 7.282e-06
+      }
+    },
+    "/collections/techresearch_day5_v1": {
+      "status": 200,
+      "body": {
+        "result": {
+          "status": "green",
+          "optimizer_status": "ok",
+          "indexed_vectors_count": 0,
+          "points_count": 50,
+          "segments_count": 8,
+          "config": {
+            "params": {
+              "vectors": {
+                "embedding_63e416f409398f815561fe2f": {
+                  "size": 512,
+                  "distance": "Cosine"
+                }
+              },
+              "shard_number": 1,
+              "replication_factor": 1,
+              "write_consistency_factor": 1,
+              "on_disk_payload": true
+            },
+            "hnsw_config": {
+              "m": 16,
+              "ef_construct": 100,
+              "full_scan_threshold": 10000,
+              "max_indexing_threads": 0,
+              "on_disk": false
+            },
+            "optimizer_config": {
+              "deleted_threshold": 0.2,
+              "vacuum_min_vector_number": 1000,
+              "default_segment_number": 0,
+              "max_segment_size": null,
+              "memmap_threshold": null,
+              "indexing_threshold": 10000,
+              "flush_interval_sec": 5,
+              "max_optimization_threads": null,
+              "prevent_unoptimized": null
+            },
+            "wal_config": {
+              "wal_capacity_mb": 32,
+              "wal_segments_ahead": 0,
+              "wal_retain_closed": 1
+            },
+            "quantization_config": null
+          },
+          "payload_schema": {},
+          "update_queue": {
+            "length": 0
+          },
+          "created_at": "2026-12-06T08:03:08.235Z"
+        },
+        "status": "ok",
+        "time": 0.000190338
+      }
+    },
+    "point_ids": [
+      "05bb14e4-b5e6-51d2-93b8-d18bacb51b6e",
+      "0a4b6856-cdee-56d1-ac48-156273181a3d",
+      "0d735814-08cd-5aec-8e35-dcc1b783d8fc",
+      "11eb5b88-a1ed-579d-a2cb-d9e34bb5a56b",
+      "17fd9a96-ba14-577c-9362-d34fa8cf7b06",
+      "1f2d538a-81c6-508f-ace8-f0f24ff39f0f",
+      "2b29fdd9-501f-5e2f-8d81-fbf396155438",
+      "32b81646-75e4-5601-8d56-0283b25edd06",
+      "33d863ae-7d88-5273-b04d-3186361d39a6",
+      "343a275b-666d-5b88-8499-85d205df26c6",
+      "3691ab0f-057a-5ec0-9d07-d5ac09aa9046",
+      "3c9d2088-9045-5b1d-b4fa-0a35fb66074d",
+      "435a3d53-b2ad-580b-a185-9832cc416246",
+      "43a7f27a-f8dc-5bf8-8d46-eb4a2030a7d4",
+      "48c51197-4cc3-54ef-b83d-128cf2e2f20b",
+      "4f04896f-6a22-590c-b260-557cd63ce896",
+      "578b7c46-3496-5800-8ec8-55af51d443d6",
+      "5e9c2698-2867-57ea-9eb8-5b34e0339445",
+      "60afc76c-6c08-53e7-854d-fd7dc37772a9",
+      "62cf03c7-d4c9-523d-8beb-672a3ef0c832",
+      "65bbfe0f-5c60-5089-b48b-1f960a499bb1",
+      "65e43be7-66ce-5813-9c16-337ecf198dde",
+      "674bc00b-8de5-534e-9fc6-7d7b95fb587c",
+      "6d57c75f-eca5-523f-bcda-6b556c5ba827",
+      "726470f7-2083-5310-88b1-a20040b47671",
+      "74b38695-ec06-581b-b1ec-18005ad17055",
+      "80d07dfc-1aff-5cf7-bac9-c51b5c56abad",
+      "8406869b-f308-57e4-823d-53a8c8fb1af2",
+      "8d8181a8-07da-58f1-8b9f-4afb427c1d04",
+      "97d77f5d-56bc-5e69-8046-a3625fe3ee6f",
+      "9d94371f-1172-5cec-a4cc-11898e1238e8",
+      "a4db9551-09fd-5e7a-bf40-842b7b5f6dee",
+      "aa543e16-0b88-55a3-907c-8964c9c695e9",
+      "b456ef6b-f4d2-58ab-b27d-06e3bb4e861e",
+      "b9a27046-fcbb-580a-bf5a-9614e9fd7131",
+      "be23148b-8731-5224-b681-b9fc916d441e",
+      "c1061bac-ed2c-5f15-9bfa-f6b9dc8dcdca",
+      "c27a4131-70a0-576b-a084-18b56b9b4dd2",
+      "c35feee5-b881-5eb6-9a52-363c38ca5510",
+      "c61d37be-3dd5-5700-86b1-1c0738acd378",
+      "c6ea08ca-d0fe-5ad6-980b-6b2cf51aad11",
+      "cca6a980-7208-5d94-9e38-f8095b1e84e3",
+      "cf431ef4-9653-5027-98e5-2d3477a6be0e",
+      "d4602129-64c0-5ec7-bac0-eae5c3e04abb",
+      "d8cf2464-f023-5244-a569-1f7cee4f4c2a",
+      "db8d88a6-1e79-5b39-ab91-769782a3f233",
+      "de10ebe7-1eb5-5600-9be2-0ecc6007e29d",
+      "e1a35abd-41f2-5270-99e2-c61526ddaece",
+      "f1ed02af-8483-5aa4-90f6-2a284d53e48a",
+      "fd1afb75-0e4d-5264-b595-e2f6f8221722"
+    ]
+  },
+  "persistence_verified": true
+}

@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-06",
+  "mode": "server",
+  "qdrant_version": "1.20.0",
+  "image": "qdrant/qdrant:v1.20.0",
+  "image_id": "sha256:9bfc89f9914fc14876a88c05270685921a55b8877b254a98bcc1cc2f0a424cd2",
+  "health": "healthy",
+  "restart_policy": "unless-stopped",
+  "published_ports": {
+    "6333/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "6333"
+      }
+    ]
+  },
+  "mounts": [
+    {
+      "type": "volume",
+      "name": "techresearch-day5_qdrant_data",
+      "destination": "/qdrant/storage"
+    }
+  ],
+  "point_count": 50,
+  "repeat_ingest_idempotent": true,
+  "local_server_point_ids_identical": true,
+  "container_restart_persistence_verified": true,
+  "REST_and_Dashboard_verified": true,
+  "Ubuntu_connection": "enabled and selected",
+  "docker_desktop_connection": "disabled by user and verified in live preferences"
+}

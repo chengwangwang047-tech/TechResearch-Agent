@@ -23,6 +23,7 @@ def chat(
     data = post_json(url, body, timeout=60.0, deadline=deadline)
 
     return {
+        "model": data.get("model", MODEL),
         "message": data["choices"][0]["message"],
         "finish_reason": data["choices"][0]["finish_reason"],
         "usage": data["usage"],

@@ -1,0 +1,41 @@
+{
+  "profile": {
+    "model": "BAAI/bge-small-zh-v1.5",
+    "fastembed": "0.9.1",
+    "max_tokens": 512,
+    "query_prefix": "为这个句子生成表示以用于检索相关文章：",
+    "preprocessing": "strip-v1",
+    "dimension": 512,
+    "artifacts": {
+      "config.json": "9088751d39abbf86ec3d19ffca92ad62ad19075f7e59712e6c71217fa125d1d3",
+      "model_optimized.onnx": "1294ea4b6331115a353d81f96b85e8c8d7fdcc284453d5b2fab5b016230aad38",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer.json": "48cea5d44424912a6fd1ea647bf4fe50b55ab8b1e5879c3275f80e339e8fae26",
+      "tokenizer_config.json": "e6f3b96db926a37d4039995fbf5ad17de158dfb8f6343d607e4dbaad18d75f5a"
+    }
+  },
+  "vector_name": "embedding_63e416f409398f815561fe2f",
+  "dimension_measured": 512,
+  "norm_measured": 1.000000049492347,
+  "tokenizer_truncation": {
+    "max_length": 512,
+    "stride": 0,
+    "strategy": "longest_first",
+    "direction": "right"
+  },
+  "samples": [
+    {
+      "text": "预约超时后释放被占用的时隙",
+      "cosine": 0.6134591438464608
+    },
+    {
+      "text": "MySQL 事务保证预约记录与时隙更新一起提交",
+      "cosine": 0.49043812150607985
+    },
+    {
+      "text": "今天午餐吃番茄鸡蛋",
+      "cosine": 0.19394450145633202
+    }
+  ],
+  "elapsed_seconds": 0.24639286899946455
+}

@@ -1,0 +1,7 @@
+{
+  "mode": "server",
+  "reason": "经用户授权修复 WSL Docker 集成与现有代理后，官方 v1.20.0 容器 healthy；REST/健康端点/Dashboard、50 Point 重复入库、容器重启持久性及真实 server Agent 均通过。原本地持久库保留。",
+  "preferred_mode": "server",
+  "compose_image": "qdrant/qdrant:v1.20.0",
+  "compose_image_verified_running": true
+}

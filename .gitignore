@@ -4,3 +4,7 @@
 .env.*
 __pycache__/
 *.py[cod]
+
+# Day 5 local models/database; reports and sanitized evidence remain versionable
+.cache/
+.data/

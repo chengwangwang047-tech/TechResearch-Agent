@@ -1,0 +1,17 @@
+{
+  "/": {
+    "error_type": "ConnectTimeout"
+  },
+  "/healthz": {
+    "error_type": "ConnectTimeout"
+  },
+  "/readyz": {
+    "error_type": "ConnectTimeout"
+  },
+  "/dashboard/": {
+    "error_type": "ConnectTimeout"
+  },
+  "/collections": {
+    "error_type": "ConnectTimeout"
+  }
+}

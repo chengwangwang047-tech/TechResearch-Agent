@@ -24,7 +24,10 @@ def call_llm(
 
         state.llm_calls += 1
         try:
-            return chat(messages, tools=tools, deadline=state.deadline)
+            result = chat(messages, tools=tools, deadline=state.deadline)
+            state.usage_records.append({"call": state.llm_calls, "usage": result.get("usage"),
+                                        "model": result.get("model", "unknown")})
+            return result
 
         except RetryableError as e:
             remaining_seconds(state.deadline)

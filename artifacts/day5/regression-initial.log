@@ -1,0 +1,143 @@
+======================================================================
+FAIL: test_graph_search_fetch_and_report_without_duplicate_state (test_agent.GraphTests.test_graph_search_fetch_and_report_without_duplicate_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/colaminos/workspace/ai/TechResearch-Agent/test_agent.py", line 345, in test_graph_search_fetch_and_report_without_duplicate_state
+    self.assertEqual(vars(state), vars(ResearchState(state.question)))
+AssertionError: {'que[225 chars]s': [{'call': 1, 'usage': {'total_tokens': 10}[556 chars]': 0} != {'que[225 chars]s': [], 'tool_events': [], 'max_rounds': 3, 'm[174 chars]': 0}
+Diff is 1302 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_tool_error_returns_to_model_then_local_report (test_agent.GraphTests.test_tool_error_returns_to_model_then_local_report)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/colaminos/workspace/ai/TechResearch-Agent/test_agent.py", line 362, in test_tool_error_returns_to_model_then_local_report
+    self.assertIn("未获取有效网页证据", final.report)
+AssertionError: '未获取有效网页证据' not found in '# 问题\n\n## 研究未完整完成\n\n原因：未获取有效来源证据\n\n现有资料不足以确认完整结论。\n\n## 已获取的资料摘录\n\n\n\n## 来源列表\n\n\n## 运行记录\n\n- 任务状态：limited\n- 模型调用次数：3\n- 研究轮数：1\n- 搜索次数：0\n- 网页读取次数：1\n- 本地检索次数：0\n- API 返回用量（Embedding 不计入）：[{"call": 1, "usage": {"total_tokens": 10}, "model": "unknown"}, {"call": 2, "usage": {"total_tokens": 10}, "model": "unknown"}, {"call": 3, "usage": {"total_tokens": 10}, "model": "unknown"}]\n'
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.798s
+
+FAILED (failures=2)
+研究计划： ['核对两种机制']
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+工具执行状态： 成功
+
+===== 模型调用 3 =====
+结束原因：tool_calls
+Token 用量：10
+工具执行状态： 成功
+
+===== 模型调用 4 =====
+结束原因：tool_calls
+Token 用量：10
+工具执行状态： 成功
+工具执行状态： 成功
+
+===== 模型调用 5 =====
+结束原因：stop
+Token 用量：10
+研究计划： ['核对两种机制']
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+研究计划： ['核对两种机制']
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+工具执行状态： 失败
+
+===== 模型调用 3 =====
+结束原因：stop
+Token 用量：10
+研究计划： ['核对两种机制']
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+研究计划： ['核对两种机制']
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+工具执行状态： 失败
+工具执行状态： 失败
+研究计划： ['核对两种机制']
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+研究计划： ['核对两种机制']
+
+===== 模型调用 2 =====
+
+===== 模型调用 2 =====
+结束原因：length
+Token 用量：10
+研究计划： ['核对两种机制']
+研究计划： ['核对两种机制']
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+
+===== 模型调用 7 =====
+结束原因：tool_calls
+Token 用量：10
+研究计划： ['核对两种机制']
+工具执行状态： 成功
+工具执行状态： 成功
+工具执行状态： 成功
+工具执行状态： 成功
+
+===== 模型调用 1 =====
+结束原因：tool_calls
+Token 用量：10
+工具执行状态： 成功
+工具执行状态： 成功
+工具执行状态： 失败
+
+===== 模型调用 1 =====
+结束原因：tool_calls
+Token 用量：10
+工具执行状态： 成功
+工具执行状态： 成功
+研究计划： ['核对两种机制']
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+工具执行状态： 成功
+工具执行状态： 成功
+
+===== 模型调用 3 =====
+结束原因：stop
+Token 用量：10
+研究计划： ['核对两种机制']
+工具执行状态： 成功
+工具执行状态： 失败
+工具执行状态： 失败
+工具执行状态： 成功
+工具执行状态： 失败
+工具执行状态： 失败
+研究计划： ['核对两种机制']
+
+===== 模型调用 2 =====
+结束原因：tool_calls
+Token 用量：10
+工具执行状态： 成功
+工具执行状态： 失败
+工具执行状态： 失败

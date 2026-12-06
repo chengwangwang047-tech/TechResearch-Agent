@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "tests": {
+    "framework": "unittest",
+    "total": 76,
+    "result": "OK",
+    "test_runner_elapsed": "0.817s"
+  },
+  "corpus": {
+    "documents": 8,
+    "chunks": 50,
+    "project": "ResQ",
+    "version": "resq-4384437-day5-v1"
+  },
+  "repeat_ingest": {
+    "before_points": 50,
+    "after_points": 50,
+    "idempotent": true
+  },
+  "embedding": {
+    "model": "BAAI/bge-small-zh-v1.5",
+    "measured_dimension": 512,
+    "actual_token_limit": 512,
+    "vector_name": "embedding_63e416f409398f815561fe2f"
+  },
+  "database": {
+    "actual_mode": "Docker standalone server",
+    "points": 50,
+    "persistence_verified": true,
+    "verification_method": "container restart",
+    "Docker_verified": true,
+    "REST_verified": true,
+    "Dashboard_verified": true
+  },
+  "real_tasks": {
+    "A": {
+      "status": "completed",
+      "configured_model": "deepseek-flash",
+      "llm_calls": 6,
+      "local_calls": 3,
+      "search_calls": 1,
+      "fetch_calls": 2,
+      "tool_calls_total": 6,
+      "api_usage_totals": {
+        "prompt_tokens": 33378,
+        "completion_tokens": 3964,
+        "total_tokens": 37342
+      },
+      "elapsed_seconds": 26.893556164000074
+    },
+    "B": {
+      "status": "completed",
+      "configured_model": "deepseek-flash",
+      "llm_calls": 6,
+      "local_calls": 2,
+      "search_calls": 2,
+      "fetch_calls": 2,
+      "tool_calls_total": 6,
+      "api_usage_totals": {
+        "prompt_tokens": 29993,
+        "completion_tokens": 4774,
+        "total_tokens": 34767
+      },
+      "elapsed_seconds": 30.93826705400079
+    },
+    "C": {
+      "status": "completed",
+      "configured_model": "deepseek-flash",
+      "llm_calls": 5,
+      "local_calls": 3,
+      "search_calls": 0,
+      "fetch_calls": 0,
+      "tool_calls_total": 3,
+      "api_usage_totals": {
+        "prompt_tokens": 12881,
+        "completion_tokens": 2145,
+        "total_tokens": 15026
+      },
+      "elapsed_seconds": 14.385885714999858
+    }
+  },
+  "semantic_audit": "semantic-audit.json; raw and reviewed reports preserved",
+  "authorization": "Initial real Agent execution was rejected by automatic approval review; human then explicitly authorized sending retrieved excerpts from the eight reviewed ResQ documents and necessary research content to the configured external DeepSeek API. Successful runs occurred after that authorization.",
+  "server_task_A": {
+    "status": "completed",
+    "rag_settings": {
+      "mode": "server",
+      "collection": "techresearch_day5_v1",
+      "model": "BAAI/bge-small-zh-v1.5",
+      "top_k": 3,
+      "score_threshold": null
+    },
+    "llm_calls": 5,
+    "tool_calls_total": 5,
+    "api_usage_totals": {
+      "prompt_tokens": 22236,
+      "completion_tokens": 4049,
+      "total_tokens": 26285
+    },
+    "elapsed_seconds": 22.06947410599969
+  }
+}

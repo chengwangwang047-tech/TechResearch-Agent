@@ -1,0 +1,8 @@
+{
+  "repo": "Qdrant/bge-small-zh-v1.5",
+  "revision": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+  "sha256": "1294ea4b6331115a353d81f96b85e8c8d7fdcc284453d5b2fab5b016230aad38",
+  "bytes": 94781076,
+  "elapsed_seconds": 772.2025433380004,
+  "method": "public HTTP byte ranges, 8 workers; full SHA256 verified"
+}

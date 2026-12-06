@@ -36,3 +36,17 @@ TOOLS = [
         }
     }
 ]
+
+TOOLS.append({
+    "type": "function",
+    "function": {
+        "name": "retrieve_local",
+        "description": "检索已入库的本地项目技术文档。私有业务实现优先使用此工具。只读，Python 控制 Top-K；空结果不代表项目没有该功能。",
+        "parameters": {
+            "type": "object",
+            "properties": {"query": {"type": "string", "minLength": 1, "maxLength": 500,
+                                     "description": "围绕具体业务机制的中文检索词；证据不足时改写查询"}},
+            "required": ["query"], "additionalProperties": False
+        }
+    }
+})

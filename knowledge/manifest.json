@@ -1,0 +1,62 @@
+{
+  "project": "ResQ",
+  "version": "resq-4384437-day5-v1",
+  "source_commit": "4384437e26c6cdb9231d3b7901abf07ae8a4832a",
+  "source_root": "/home/colaminos/resq",
+  "review_document": "/mnt/c/Users/colaminos/Desktop/ResQ_源码深度分析与面试复习报告.md",
+  "source_files": {
+    "docs/reservation-flow.md": {
+      "sha256": "6e95bd2a0128ca01b7fdfe2e8480bc73c773a66f3661a107dcb9415674328f6c"
+    },
+    "src/main/java/com/resq/service/ReservationService.java": {
+      "sha256": "1bb2e6104e085b5c516a43d503e59fc988ae3224e153e8708265164b6ec55aa4"
+    },
+    "src/main/resources/mapper/ReservationMapper.xml": {
+      "sha256": "1de863379f2a4d067f08063c86958c1b65584a07052055616ea4c2767c605613"
+    },
+    "src/main/java/com/resq/service/ReservationLockService.java": {
+      "sha256": "a723a29756e0eba47433c86e7aa0975dad224c38ec562e1d36bb4dc3a2120c46"
+    },
+    "src/main/java/com/resq/cache/ReservationRequestStateStore.java": {
+      "sha256": "84e7365b80d453387645e13e7683eb822459d3f3cd0ce90c2b23a7608844b190"
+    },
+    "src/main/java/com/resq/service/ReservationTimeoutConsumeService.java": {
+      "sha256": "eab8398bf15f70c799c87b418e9f0739ab92e9e64ca540e00d1aec5533cad559"
+    },
+    "src/main/java/com/resq/config/ReservationTimeoutMqConfig.java": {
+      "sha256": "3d2068ad0320be83cc93461f9a8a10e62aa1052e50921b3f1c7a91573ee52050"
+    },
+    "src/main/java/com/resq/service/WaitlistService.java": {
+      "sha256": "7be8d18df147848530d7b19c81d2bd983aad196268dafacc0b3fb540eb8a1914"
+    },
+    "src/main/resources/lua/waitlist_join.lua": {
+      "sha256": "75a27125b966cbd65ca65c2ea614eea10ec60e66cb9333d25ec3d87aece3f31f"
+    },
+    "src/main/resources/lua/reservation_rate_limit.lua": {
+      "sha256": "db0bf350f08c43a5a1aefba9b56ba51869052276bd4fabc5a34d6789af68d14d"
+    },
+    "src/main/java/com/resq/cache/ResourceSlotCacheInvalidator.java": {
+      "sha256": "98a7352c6491662c411d6718906c6c7748901bd68f6a2d7589d96c1bae680d5c"
+    },
+    "deploy/init/01-schema.sql": {
+      "sha256": "7015d255b7b220531b9f3a1aa50a93ae4e2539698f2cd58a144af6522bcdcded",
+      "role": "request_id and event_id UNIQUE constraints independently verified"
+    }
+  },
+  "documents": {
+    "01_预约请求链路.md": "01f7db6ad18b326161c39c48259bf75568cc3b134d77ccc1e425919ec6c0442c",
+    "02_确认与超时取消.md": "1d78e16260b8f99ab329251f8b47b28e749885c66aa3b4f3fbd1e63ab9bbbb58",
+    "03_Redis分布式锁.md": "f48f2f7f5a3219b791042892a73eb2cbee4fdebf74344dc819b10ec09ddb4dc9",
+    "04_MySQL事务与条件更新.md": "e68c809c0fb7701545029c819807966e0a4367bc8af61cfb741222f82b5f72e2",
+    "05_requestId幂等.md": "f25ff6b33932046459df0ca93bf9f5566fa99cddbeaea6d4bd079860ed200ff7",
+    "06_RabbitMQ延迟与消费幂等.md": "3cfd1ca7b0f870198924c4462ddb409e5ef0090db21737bafeac1cb72dd1d1ee",
+    "07_候补与资源状态.md": "4b1c8c0008fdca4a6008c024512f23cae5d8058210e8a1c292f61239e6a2ddce",
+    "08_缓存与限流.md": "272e7379cd75518a3d2f4ac2052bab5582b072ab0d591b0f4be794f5d1eebbd6"
+  },
+  "missing_rule_for_task_c": "VIP 用户候补优先权及具体加权公式；现行候补实现只有递增序号",
+  "task_c_check": {
+    "scope": "src/main/java and src/main/resources/lua",
+    "query": "VIP|加权|优先权|priority",
+    "result": "no matching implementation found; FIFO sequence source reviewed"
+  }
+}

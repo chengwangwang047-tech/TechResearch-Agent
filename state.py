@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 
 MAX_SEARCH_CALLS = 4
 MAX_FETCH_CALLS = 6
+MAX_LOCAL_CALLS = 4
 
 
 @dataclass
@@ -16,6 +17,11 @@ class ResearchState:
     llm_calls: int = 0
     search_calls: int = 0
     fetch_calls: int = 0
+    local_calls: int = 0
+    local_cache: dict = field(default_factory=dict)
+    rag_metrics: list[dict] = field(default_factory=list)
+    usage_records: list[dict] = field(default_factory=list)
+    tool_events: list[dict] = field(default_factory=list)
     max_rounds: int = 3
     max_model_calls: int = 8
     max_tool_calls: int = 10

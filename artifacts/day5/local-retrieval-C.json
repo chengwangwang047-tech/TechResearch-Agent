@@ -1,0 +1,61 @@
+{
+  "results": [
+    {
+      "chunk_id": "327defbc4f6c8712cdde430b8e437398ff170515a825af079ae954f928a6be3a",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "07_候补与资源状态.md",
+      "section": "ResQ 候补队列、排名与资源状态 > 当前范围和信息缺口",
+      "content": "当前已实现加入与查询候补排名。现行 WaitlistService 未实现取消预约后的自动递补、VIP 优先级或多级配额。不得由 ZSet 数据结构推出已有自动递补。没有找到“VIP 用户候补是否有优先权及具体加权公式”的实现证据。",
+      "content_hash": "3e231c65946d76fcd08865c643c5b71b91a50653eb46d1c272065cec74d38427",
+      "token_count": 89,
+      "ordinal": 3,
+      "chunk_rule": "heading-token-v1",
+      "rank": 1,
+      "score": 0.6894742188115535,
+      "point_id": "60afc76c-6c08-53e7-854d-fd7dc37772a9"
+    },
+    {
+      "chunk_id": "369be76c056ef2dfea4e700de9dffc641210c3b513dec435bb33ab76bd143294",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "07_候补与资源状态.md",
+      "section": "ResQ 候补队列、排名与资源状态 > 源码依据 1：WaitlistService",
+      "content": "来源：`src/main/java/com/resq/service/WaitlistService.java`，第 91—115 行，提交 `4384437e26c6cdb9231d3b7901abf07ae8a4832a`。\n\n```java\n// 查询当前用户候补状态\n    public WaitlistVO get(Long slotId, Long userId) {\n\n        validateIds(slotId, userId);\n        requireSlot(slotId);\n\n        String key = waitlistKey(slotId);\n        String member = String.valueOf(userId);\n\n        // ZRANK 从 0 开始\n        Long rank = redisTemplate.opsForZSet()\n                .rank(key, member);\n\n        Long total = redisTemplate.opsForZSet()\n                .size(key);\n\n        return new WaitlistVO(\n                slotId,\n                rank != null,\n                rank == null ? null : rank + 1,\n                total == null ? 0L : total\n        );\n    }\n```",
+      "content_hash": "f159e3e85b863bd69d9543fb8501c5055def0333a9295186ed1871cbb43a59bf",
+      "token_count": 198,
+      "ordinal": 4,
+      "chunk_rule": "heading-token-v1",
+      "rank": 2,
+      "score": 0.5194060724467893,
+      "point_id": "b9a27046-fcbb-580a-bf5a-9614e9fd7131"
+    },
+    {
+      "chunk_id": "bda2aca4ad1b5e75bcd1b4445b528cb9e8a8256bd99b13d1a9aeaa0bd0fc3bc4",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "07_候补与资源状态.md",
+      "section": "ResQ 候补队列、排名与资源状态 > 源码依据 2：waitlist_join",
+      "content": "来源：`src/main/resources/lua/waitlist_join.lua`，第 1—30 行，提交 `4384437e26c6cdb9231d3b7901abf07ae8a4832a`。\n\n```lua\n-- KEYS[1]: 候补 ZSet Key\n-- KEYS[2]: 递增序号 Key\n-- ARGV[1]: 用户 ID\n-- ARGV[2]: 过期秒数\n\nlocal waitlistKey = KEYS[1]\nlocal sequenceKey = KEYS[2]\nlocal userId = ARGV[1]\nlocal ttl = tonumber(ARGV[2])\n\nif not ttl or ttl < 1 or ttl % 1 ~= 0 then\n    return redis.error_reply(\"Invalid TTL\")\nend\n\n-- 1. 已经加入过候补，不改变原有排名\nif redis.call(\"ZSCORE\", waitlistKey, userId) then\n    return 0\nend\n\n-- 2. 为新用户分配递增序号\nlocal sequence = redis.call(\"INCR\", sequenceKey)\n\n-- 3. 按序号加入候补队列\nredis.call(\"ZADD\", waitlistKey, \"NX\", sequence, userId)\n\n-- 4. 设置候补数据的过期时间\nredis.call(\"EXPIRE\", waitlistKey, ttl)\nredis.call(\"EXPIRE\", sequenceKey, ttl)\n\nreturn 1\n```",
+      "content_hash": "f321ba49397a64c29ec58e95dab901f86acba77a99801771921565feb729148c",
+      "token_count": 326,
+      "ordinal": 5,
+      "chunk_rule": "heading-token-v1",
+      "rank": 3,
+      "score": 0.5098430359140732,
+      "point_id": "05bb14e4-b5e6-51d2-93b8-d18bacb51b6e"
+    }
+  ],
+  "metrics": {
+    "embedding_calls": 2,
+    "embedding_probe_calls": 1,
+    "embedding_query_calls": 1,
+    "embedding_seconds": 0.012060555000061868,
+    "worker_seconds": 0.23140638200038666,
+    "model": "BAAI/bge-small-zh-v1.5",
+    "vector_name": "embedding_63e416f409398f815561fe2f",
+    "top_k": 3,
+    "threshold": null,
+    "total_seconds": 0.9925237509996805
+  }
+}
