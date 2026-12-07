@@ -2,9 +2,45 @@
 .venv/
 .env
 .env.*
+!.env.example
 __pycache__/
 *.py[cod]
 
-# Day 5 local models/database; reports and sanitized evidence remain versionable
+# Local model caches and runtime databases
 .cache/
 .data/
+
+# Local study material and historical reports (keep docs/README.md versioned)
+/docs/learning/
+/docs/reports/
+/docs/source/
+/docs/plans/
+
+# Generated research reports, experiment traces, and acceptance output
+/artifacts/
+/report.md
+*.log
+
+# Python tooling and build output
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.egg-info/
+build/
+dist/
+
+# Runtime databases outside the default .data directory
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Local editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

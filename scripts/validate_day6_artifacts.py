@@ -13,7 +13,7 @@ from evaluation.metrics import aggregate_retrieval, retrieval_metrics
 from evaluation.storage import ROOT, digest, read_json, write_json
 
 
-def validate(*, qdrant=False):
+def validate(*, qdrant=False, output=None):
     manifest, cases = load_manifest(), load_cases()
     local = [c for c in cases if c['category']=='local']
     by_case = {c['case_id']:c for c in cases}
@@ -80,17 +80,18 @@ def validate(*, qdrant=False):
     assert model_attempts==delivery['model_attempts']==37 and model_attempts<=48
     assert agent_count==5 and judged==4 and unknown==1
     inventory={}
-    for file in sorted(ROOT.glob('test_*.py')):
+    # Audit the frozen Day 6 suite; later service tests do not change its historical count.
+    for file in [ROOT/name for name in ('test_agent.py','test_reliability.py','test_rag.py','test_evaluation.py')]:
         inventory[file.name]=sum(isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name.startswith('test_')
                                  for n in ast.walk(ast.parse(file.read_text())))
     assert sum(inventory.values())==delivery['tests']['after']==121
     document_hashes={}
-    for name in ['Day6_Evaluation_Report.md','Day6_Evaluation_Learning_Guide.md','Day6_Source_Code_Overview.md']:
-        path=ROOT/'docs'/name
+    for category,name in [('reports','Day6_Evaluation_Report.md'),('learning','Day6_Evaluation_Learning_Guide.md'),('source','Day6_Source_Code_Overview.md')]:
+        path=ROOT/'docs'/category/name
         text=path.read_text()
         assert len(re.findall(r'^```',text,re.M))%2==0, 'Unclosed Markdown fence'
         document_hashes[name]=hashlib.sha256(path.read_bytes()).hexdigest()
-    guide=(ROOT/'docs/Day6_Evaluation_Learning_Guide.md').read_text()
+    guide=(ROOT/'docs/learning/Day6_Evaluation_Learning_Guide.md').read_text()
     for n in range(1,10): assert re.search(rf'^## 6\.{n}\b',guide,re.M)
     for n in range(1,12): assert re.search(rf'^### 6\.7\.{n}\b',guide,re.M)
     assert len(re.findall(r'^#### 专项选择题$',guide,re.M))==11
@@ -107,16 +108,16 @@ def validate(*, qdrant=False):
         response=httpx.get(settings.url,timeout=5,trust_env=False)
         response.raise_for_status()
         validation['qdrant_server']=response.json()
-    write_json(ROOT/f'artifacts/day6/environment/artifact_validation_{time.time_ns()}.json',validation)
-    write_json(ROOT/'artifacts/day6/final_validation.json',validation)
-    write_json(ROOT/'artifacts/day6/environment/test_inventory.json',{'initial_tests':76,'final_tests':121,
-        'new_tests':45,'module_counts':inventory,'log':'artifacts/day6/environment/regression_final.log',
-        'method':'Mock/fault injection/in-memory Qdrant; distinct from real API evaluation'})
+    output = Path(output) if output else ROOT/f'artifacts/maintenance/day6-validation-{time.time_ns()}.json'
+    if output.exists():
+        raise FileExistsError('Preserve existing validation output; choose a new path')
+    write_json(output,validation)
     print(json.dumps(validation,ensure_ascii=False,indent=2))
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--qdrant',action='store_true',help='Also audit the existing live collection read-only')
+    parser.add_argument('--output',type=Path,help='Write a new audit file without overwriting historical results')
     args=parser.parse_args()
-    validate(qdrant=args.qdrant)
+    validate(qdrant=args.qdrant, output=args.output)

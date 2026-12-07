@@ -1,176 +1,219 @@
-# TechResearch Agent · Day 6
+# TechResearch Agent
 
-基于 DeepSeek Function Calling 与 LangGraph 的技术研究 Agent。它可自主选择网页 Search/Fetch 或只读本地 RAG，统一保存 Evidence、引用编号、原文快照与运行预算。ResQ 是第一批测试语料，检索模块与业务项目解耦。
+基于 **LangGraph、Function Calling 与 Agentic RAG** 的技术调研后端。输入研究问题后，Agent 制定计划，按证据缺口选择本地知识库检索或网页搜索与读取，最终生成包含引用和原文快照的 Markdown 报告。
 
-## Day 6 评测与学习
+项目同时提供命令行入口、FastAPI 任务 API、SSE 进度推送和 SQLite 历史查询。ResQ 预约系统文档是当前示例知识库；检索模块不依赖该项目的业务代码。
 
-已冻结 **8 篇文档、50 个 Chunk、20 道题**（本地12、混合4、信息不足4），使用同一 Chunk 集合比较 BM25 与真实 Docker Qdrant。12道本地题 Top-3：两方命中均11/12，BM25 Recall 36.03%、向量32.48%；独立 RRF 开发集复测12/12、Recall40.08%。固定题集和断言核验为模型辅助，待人工复核。
+## 功能
 
-已执行三类真实 Agent 任务，另有一次 SQL 提示修正复测和一次无本地RAG消融，共5次端到端执行、3个唯一问题；Agent与Judge合计37次真实模型请求，未核实费率时费用记未知。Judge核心2份成功、1份因逐字摘录失败记UNKNOWN；额外核验发现原报告SQL前置/目标状态错误，原始数据和修正后报告均保留。最终121项回归通过（原76+新增45）。
+- **自主调研**：计划、决策、工具执行和报告生成组成有界 LangGraph 工作流。
+- **证据检索**：Qdrant 向量检索为默认方案；本地结果包含来源、章节、Chunk ID 与版本。
+- **工程可靠性**：整体超时、调用预算、有界重试、结果缓存、来源限制、停滞终止和失败报告。
+- **后端服务**：创建任务、查询状态、获取报告；真实节点/工具 SSE；SQLite 持久化。
+- **MCP Demo**：独立 stdio Server/Client，发现并调用现有 `retrieve_local` 工具。
+- **可复核评测**：冻结题集，独立 BM25、向量与 RRF 对照；保留失败记录和实际 API usage。
 
-- [真实评测报告](docs/Day6_Evaluation_Report.md)：逐题指标、原始数据路径、失败分析、优化/消融、局限与完整命令。
-- [源码学习指南](docs/Day6_Evaluation_Learning_Guide.md)：6.1—6.9，11个源码小节、44道专项选择题及分离答案、20道面试题。
-- [源码汇总](docs/Day6_Source_Code_Overview.md)：可直接上传普通ChatGPT学习的实际代码与真实结果。
-- [机器可读交付摘要](artifacts/day6/delivery_summary.json) 与 [12条断言核验](artifacts/day6/assertion_audit.json)。
+## 架构
+
+```mermaid
+flowchart LR
+    CLI[CLI] --> Agent[LangGraph Agent]
+    HTTP[REST Client] --> API[FastAPI / Pydantic]
+    API --> Queue[有界队列 / 单个消费者]
+    Queue --> Thread[后台线程]
+    Thread --> Agent
+    Agent --> Tools[retrieve_local / search / fetch]
+    Tools --> Local[本地 RAG / retrieve_local]
+    Local --> Qdrant[(Qdrant)]
+    Tools --> Provider[模型及网页工具服务]
+    Agent --> Provider
+    Queue --> DB[(SQLite 任务与报告)]
+    Agent --> Events[真实节点与工具事件]
+    Events --> SSE[SSE Client]
+    MCP[MCP Client / stdio Server] --> Local
+```
+
+HTTP 服务复用同步 Agent，通过 `asyncio.to_thread` 执行，不阻塞事件循环。一个消费者最多执行 1 个调研任务，最多等待 8 个；队列满时返回 `503`。原 RAG 内部继续使用可终止的 CPU/数据库工作进程。
+
+## 快速开始
+
+### 1. 安装依赖
+
+环境：Python 3.12、Docker Engine 或已启用 WSL 集成的 Docker Desktop。以下命令在项目根目录执行。
 
 ```bash
-# 只跑本地BM25，不调用生成API
+python3.12 -m venv .venv
+source .venv/bin/activate
+make install
+```
+
+`requirements.txt` 固定直接依赖，`requirements.lock.txt` 保存完整的已验证环境；日常安装使用锁文件。
+
+### 2. 配置模型与网页工具
+
+```bash
+cp -n .env.example .env
+```
+
+在本地编辑 `.env`，替换三个占位值：
+
+| 配置 | 说明 |
+| --- | --- |
+| `DEEPSEEK_API_KEY` | 模型及网页工具服务凭据 |
+| `DEEPSEEK_BASE_URL` | 服务地址；模型请求使用 `/chat/completions` |
+| `DEEPSEEK_MODEL` | 服务支持的模型名称 |
+
+网页工具还要求同一服务实现 `/v1/tools/search` 和 `/v1/tools/fetch`，请求/返回格式见 [tools.py](tools.py)。OpenAI 兼容的聊天协议本身不包含这两个工具接口，配置服务时需要确认其支持情况。已有 `.env` 可继续使用；凭据与本地配置均不进入版本库。
+
+### 3. 启动 Qdrant 并导入知识库
+
+```bash
+docker compose up -d
+docker compose ps
+make ingest
+```
+
+默认使用 `qdrant/qdrant:v1.20.0`，仅发布本机 `127.0.0.1:6333`，数据保存在 Compose 命名卷。首次导入会下载 `BAAI/bge-small-zh-v1.5` 到 `.cache/fastembed`；已有同配置缓存时可使用 `HF_HUB_OFFLINE=1 make ingest`。八篇示例文档对应五十个 Chunk；同版本重复 Upsert 使用稳定 ID。
+
+服务就绪后可访问 [Qdrant Dashboard](http://127.0.0.1:6333/dashboard/)。WSL 中若提示 Docker 不可用，先检查 Docker Desktop 是否运行、对应发行版的 WSL 集成是否启用。
+
+### 4. 启动 API
+
+```bash
+make serve
+```
+
+访问 [Swagger API 文档](http://127.0.0.1:8000/docs)，按 Ctrl+C 正常停止。等价命令：
+
+```bash
+HF_HUB_OFFLINE=1 .venv/bin/python -m uvicorn service.api:app \
+  --host 127.0.0.1 --port 8000 --workers 1
+```
+
+必须使用单个 worker，同一个任务数据库由一个服务实例管理。日常运行不启用 `--reload`。
+
+## REST API 与 SSE
+
+| 方法与路径 | 行为 |
+| --- | --- |
+| `POST /tasks` | 返回 `202`、任务 ID 与 `Location` 状态地址 |
+| `GET /tasks/{task_id}` | 查询问题、状态、UTC 时间与失败原因 |
+| `GET /tasks/{task_id}/report` | 获取结束后的报告，失败时可包含部分报告 |
+| `GET /tasks/{task_id}/events` | 当前状态快照、随后真实节点/工具进度及终态 |
+
+```bash
+curl -sS -X POST http://127.0.0.1:8000/tasks \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"ResQ 的 requestId 如何保证幂等？请先核对本地原文。"}'
+
+# 将返回的 task_id 填入此处
+TASK_ID='替换为返回的任务ID'
+curl -N "http://127.0.0.1:8000/tasks/$TASK_ID/events"
+curl -sS "http://127.0.0.1:8000/tasks/$TASK_ID"
+curl -sS "http://127.0.0.1:8000/tasks/$TASK_ID/report"
+```
+
+`question` 去除首尾空白后须为 1—2000 字符。请求可收紧以下预算，拒绝额外字段与非法类型：
+
+| 参数 | 默认值 | 允许范围 |
+| --- | --- | --- |
+| `max_seconds` | 180 | `(0, 180]` 秒 |
+| `max_model_calls` | 8 | 1—8 次 |
+| `max_tool_calls` | 10 | 0—10 次 |
+| `max_rounds` | 3 | 0—3 轮 |
+
+任务状态为 `queued → running → succeeded/failed`。原 Agent 的 `limited` 映射为任务失败，保留 `agent_status`、原因与部分报告。参数错误返回 `422`，未知任务 `404`，报告尚未完成 `409`，队列满或服务关闭 `503` 并附 `Retry-After`。
+
+SSE 事件包括 `snapshot`、`task_started`、`node_started/node_completed`、`tool_started/tool_completed` 和 `task_finished`。计划完成事件包含真实研究计划；工具事件只反映实际尝试。结果先提交 SQLite，再发终态。每 15 秒无事件时发送心跳；断开 SSE 不取消任务。没有 Token 流或历史事件重放，慢读者的 64 条缓冲满时丢弃旧进度。
+
+默认数据库为 `.data/tasks.sqlite3`。正常关闭时终止等待任务并等待运行任务结束；异常退出后的历史 `queued/running` 在下次启动标记为 `failed/service_restarted`，已完成记录仍可查询，不会自动重发模型请求。
+
+## CLI 与 MCP
+
+直接运行 Agent：
+
+```bash
+mkdir -p artifacts/research
+.venv/bin/python agent.py 'ResQ 的确认与超时取消如何协调？' \
+  --output artifacts/research/report.md
+```
+
+MCP Client 自动启动独立 stdio Server，完成初始化、工具发现和真实检索，无需生成模型密钥：
+
+```bash
+make mcp
+# 自定义检索问题
+HF_HUB_OFFLINE=1 .venv/bin/python -m mcp_demo.client 'ResQ requestId 如何处理重复请求？'
+# 供其他 MCP Client 启动的 Server 入口
+HF_HUB_OFFLINE=1 .venv/bin/python -m mcp_demo.server
+```
+
+MCP 复用本地 Embedding 缓存与 Qdrant；独立 Demo 不改变 Agent 原有 Function Calling 分发。
+
+## 配置与数据
+
+| 环境变量 | 默认值/用途 |
+| --- | --- |
+| `TECHRESEARCH_DB` | `.data/tasks.sqlite3`；API 任务数据库路径 |
+| `RAG_MODE` | `server`；可显式选 `local` 本地持久库模式 |
+| `QDRANT_URL` | `http://127.0.0.1:6333` |
+| `QDRANT_COLLECTION` | `techresearch_day5_v1` |
+| `QDRANT_PATH` | `.data/qdrant`；local 模式路径 |
+| `RAG_CACHE_DIR` | `.cache/fastembed` |
+| `RAG_TOP_K` | `3` |
+| `HF_HUB_OFFLINE` | 已有模型缓存时设为 `1`，禁止模型下载 |
+
+独立的入库、检索与 MCP 命令从进程环境读取检索配置，需要用 `export` 或命令前的变量赋值传入。`.env` 由现有模型配置模块加载，不是这些独立命令的统一配置入口。更换模型/分块配置时使用新 Collection，避免混用向量空间。
+
+## 测试与评测
+
+```bash
+make test       # 离线回归，无需凭据、模型权重或运行中的 Docker
+make check      # 依赖一致性、源码语法、文档链接、忽略规则与离线回归
+```
+
+已有 **135 项回归**，覆盖图状态、预算与超时、HTTP 错误、工具调用、本地检索、评测指标、任务队列、SQLite、SSE 和 MCP 输出契约。GitHub Actions 在 push/PR 时运行相同离线检查，不触发真实模型调用。
+
+小规模真实服务验收需可用的模型/网页工具服务、Qdrant 与本地模型缓存，会产生外部 API 请求；指定一个不存在的输出目录：
+
+```bash
+.venv/bin/python scripts/validate_day7.py \
+  --output artifacts/day7/my-acceptance --port 8017
+```
+
+该脚本使用独立 SQLite 库和临时服务，验证真实 Agent/SSE、队列上限、正常与异常重启及 MCP；只停止它自己启动的服务。
+
+独立检索评测入口：
+
+```bash
 .venv/bin/python -m evaluation.runner retrieval --methods bm25
-# 已有Qdrant与本地模型缓存时，比较两方
 HF_HUB_OFFLINE=1 .venv/bin/python -m evaluation.runner retrieval --ks 3
 .venv/bin/python -m evaluation.runner --help
 ```
 
-真实Agent和Judge需显式选择子命令与case-id，使用现有DeepSeek配置及相应数据发送授权。每个run预算独立；本次另行核对总37/48上限。默认新建run_id，已保存结果不自动重发，源码/配置变化须新建运行目录。RRF目前只作为独立评测方案，正常Agent仍用原向量工具。
+冻结数据包含 8 篇文档、50 个 Chunk、20 道题。12 道本地题的 Top-3 实测中，BM25 与向量均命中 11/12；Recall 分别约 36.03% 与 32.48%。独立 RRF 开发集复测命中 12/12、Recall 约 40.08%，尚不能作为泛化结论，也未替换默认向量检索。断言标签与模型辅助核验仍需人工复核。
 
-## Day 5 部署与原有能力
+## 目录与文档
 
-当前已完成 Docker Qdrant、RAG 与真实 Agent 验收：八篇语料、五十个片段，重复导入仍五十个 Point；仅重启本项目 Qdrant 容器后数据保留，REST、健康端点、Dashboard 均通过，76 项回归测试通过。Embedding 实测五百一十二维、五百一十二 Token 上限。
-
-**当前默认采用 Docker 独立服务（server）。** 初次受 WSL socket 和镜像下载影响曾降级为本地持久化；后经用户授权，修复 WSL 集成并让 Docker 使用已有 Clash 代理后，官方 `qdrant/qdrant:v1.20.0` 已实际运行通过。`rag-runtime.json` 已切回 server，原 `.data/qdrant` 和本地阶段的报告完整保留。
-
-Dashboard：[http://127.0.0.1:6333/dashboard/](http://127.0.0.1:6333/dashboard/) 。Docker socket 重启后由集成自动创建为 root:docker 0660；没有开放 0666 或新增 root 常驻程序。镜像下载使用已有 `http://127.0.0.1:7897` Clash 代理；本地查询不依赖该代理。原 Docker 设置已备份到仓库之外。
-
-WSL 应用连接应选 Ubuntu-24.04。截图中的 docker-desktop 是 Docker 内部发行版，缺少 Bash；关闭该错误连接后，已核验 Ubuntu 启用、docker-desktop 关闭。
-
-A/B 原始报告和人工修订版均保留。首次 A/B/C 为本地持久化运行；Docker 模式另有真实任务 A 复验，完整轨迹在 artifacts/day5/docker-repair/e2e。详见[修复记录](artifacts/day5/Docker与WSL连接修复记录.md)。
-
-## 环境与安装
-
-在 WSL Ubuntu 的现有项目目录执行。Python 实测为 3.12.3，沿用 `.venv`。直接依赖见 `requirements.txt`，完整已验证环境见 `requirements.lock.txt`。
-
-```bash
-cd ~/workspace/ai/TechResearch-Agent
-source .venv/bin/activate
-python -m pip install -r requirements.lock.txt
-python -m pip check
+```text
+agent.py / state.py          Agent 编排与运行状态
+planner.py / reporter.py     计划、报告与证据引用
+budget.py / http_client.py   调用预算、截止时间与错误处理
+tools.py / tool_schema.py    网页工具与 Function Calling Schema
+rag/                        文档、分块、Embedding、Qdrant 与检索
+service/                    REST API、后台任务、SSE 与 SQLite
+mcp_demo/                   独立 MCP Server / Client
+evaluation/                 评测实现及受版本管理的冻结题集
+knowledge/                  受版本管理的示例知识库与来源清单
+scripts/                    验证、资料生成与工程检查
+docs/README.md              文档分类与本地归档说明
+artifacts/                  按阶段保存的原始结果、报告与日志（本地忽略）
 ```
 
-默认 PyPI 下载慢时，本次使用了 HTTPS 清华镜像安装相同版本：
+文档分类、历史资料与保存规则见 [文档索引](docs/README.md)。学习笔记、阶段报告、源码汇总与个人计划分别保存在本地 `docs/learning`、`docs/reports`、`docs/source`、`docs/plans`，默认不随仓库分发。运行 `make source` 可从当前源码重新生成最终源码学习文档。
 
-```bash
-python -m pip install --index-url https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.lock.txt
-```
+## 使用边界
 
-现有 `.env` 仅由原配置代码加载，用于已有 DeepSeek API，不在版本库中。无需打印或手工复制密钥。离线入库、独立检索和单元测试无需生成式模型密钥。
+本项目定位于本机单实例的 Agent 后端学习与展示，不包含用户鉴权、前端、多副本任务调度、长期记忆或 LangGraph 中间节点恢复。运行期限从实际执行开始，排队等待不计入；正常关闭可能需要等待原 180 秒预算结束。
 
-## Qdrant 独立服务
-
-`compose.yaml` 使用固定镜像 `qdrant/qdrant:v1.20.0`，独立项目名 `techresearch-day5`，`unless-stopped` 重启策略，数据卷 `techresearch-day5_qdrant_data`，仅绑定 `127.0.0.1:6333`。gRPC 端口没有发布。健康检查使用容器内 bash 的 TCP 请求访问 `/readyz`。
-
-```bash
-docker compose config --quiet
-docker compose up -d
-docker compose ps
-# 服务真正就绪后再显式切换并重新入库
-export RAG_MODE=server
-```
-
-本机 Docker Desktop 最初未运行，已通过 `docker.exe desktop start` 启动。WSL 原生 socket 当时不可用，可用现有 Windows 客户端读取 WSL Compose：
-
-```bash
-docker.exe compose -f "$(wslpath -w "$PWD/compose.yaml")" up -d
-docker.exe compose -f "$(wslpath -w "$PWD/compose.yaml")" ps
-```
-
-服务 API：`http://127.0.0.1:6333/`；健康：`/healthz` 和 `/readyz`；Web Dashboard：`http://127.0.0.1:6333/dashboard/`。上述端点已真实返回 200，容器 healthy，详见 `artifacts/day5/qdrant-verification.json`。
-
-Docker Hub 若持续无法下载，本次也尝试同版本公开缓存 `docker.m.daocloud.io/qdrant/qdrant:v1.20.0`。实际镜像来源、摘要及恢复经过以验收报告为准。不要更改其他项目容器、镜像或数据卷来解决本项目问题。
-
-显式降级为 Qdrant 本地持久化仅用于独立服务确实不可用时：
-
-```bash
-export RAG_MODE=local
-# 仅在需要显式降级时使用；当前默认 server
-# 默认持久路径为本项目 .data/qdrant
-```
-
-本地模式没有 REST API 或 Web Dashboard，也不具有独立服务的多进程访问能力。同一路径入库与在线检索需要串行，不可拿 `:memory:` 的测试结果冒充 Docker 部署。连接失败不会自动切换模式或创建另一个空库。
-
-## 模型准备、入库与独立检索
-
-首选模型 `BAAI/bge-small-zh-v1.5`，由 FastEmbed 0.9.1 加载官方支持的 ONNX 版本，在 CPU 上使用两个推理线程。首先真实探测维度和 Token 上限，再创建 Collection：
-
-```bash
-HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_XET=1 python -m scripts.probe_embedding
-```
-
-模型保存在 `.cache/fastembed`。普通整文件下载持续停滞时，可使用本项目的固定版本权重下载恢复工具；它检查 Range 长度和整个文件 SHA-256，不需要 Hugging Face 账号 Token：
-
-```bash
-python -m scripts.download_model
-HF_HUB_OFFLINE=1 python -m scripts.probe_embedding
-```
-
-如果是全新缓存，请先执行一次常规探测，让四个小型 Tokenizer/配置文件进入 HF 缓存；恢复工具负责大权重，不能代替缺失配置。模型仓库 revision、实测维度、范数和中文样本分数见 `embedding-probe.json` / `model-download.json`。分数只是少量样本探测，不代表已完成召回率评测。
-
-```bash
-python -m rag.ingest --output artifacts/day5/ingest.json
-python -m rag.ingest --output artifacts/day5/ingest-repeat.json
-python -m rag.retriever 'ResQ 的预约确认与超时取消机制是如何实现的？' --project ResQ --version resq-4384437-day5-v1 --top-k 3
-```
-
-入库与在线检索分离。Agent 不会每次读取并向量化全库。模型在一个可终止的检索工作进程中复用，默认单工具三十秒上限，Qdrant 单请求十秒，再受整个研究任务期限约束。异步宿主通过 `await asyncio.to_thread(run_agent, state)` 调用同步入口；取消线程等待本身不能杀 CPU 工作，所以检索内部还有进程终止。
-
-常用配置由环境变量读取：
-
-|变量|默认值|用途|
-|---|---|---|
-|RAG_MODE|rag-runtime.json 中的 server；无该文件时 server|显式模式选择，环境变量优先|
-|QDRANT_URL|http://127.0.0.1:6333|独立服务地址|
-|QDRANT_COLLECTION|techresearch_day5_v1|不兼容时使用新名称重建|
-|QDRANT_PATH|项目 .data/qdrant|本地持久化目录|
-|RAG_MODEL|BAAI/bge-small-zh-v1.5|Embedding 模型|
-|RAG_CACHE_DIR|项目 .cache/fastembed|模型缓存|
-|RAG_TOP_K|3|Python 统一控制，1—20|
-|RAG_SCORE_THRESHOLD|不设置|可选 Cosine 阈值，待固定题集校准|
-
-默认按标题切块，长章节正文窗口四百 Token、重叠四十八。Loader 递归读取小写 `.md`，不是完整 Markdown AST 解析器。Chunk ID 纳入规则、项目、版本、相对路径、章节、序号和内容哈希；Point ID 为稳定 UUID5。重复输入 Upsert 不产生重复 Point，但没有自动删除旧版本或已移除文档。
-
-Collection 的命名向量包含实际权重、Tokenizer、模型、前缀、库版本等指纹。维度相同也不等于模型兼容；不匹配就报错，禁止自动删除集合。切换模型请核实查询前缀、Token 上限，使用新 Collection 并重新入库。
-
-其他项目也可导入：
-
-```bash
-python -m rag.ingest --root /path/to/markdown --project YourProject --version v1 --output artifacts/your-ingest.json
-python -m rag.retriever '你的问题' --project YourProject --version v1
-```
-
-多版本数据共用集合时，独立 Retriever 可加版本 Filter；Agent 的最小工具目前只收 query，会同时搜索集合内资料，因此推荐用 Collection 隔离当前在线语料版本，避免自动混用旧版本。
-
-## 运行 Agent
-
-唯一研究入口仍是 `agent.run_agent` / `python agent.py`；支持问题和输出参数。默认无参数行为保持原研究问题与 `report.md` 输出，已有报告没有被本次验收覆盖。
-
-```bash
-python agent.py 'ResQ 的预约确认与超时取消机制是如何实现的？' --output artifacts/my-report.md
-python -m scripts.validate_day5 --task A
-python -m scripts.validate_day5 --task B
-python -m scripts.validate_day5 --task C
-```
-
-任务 A 为本地机制，B 为本地与公开资料混合，C 为 VIP 候补权重的信息缺口。输出 `task_A/B/C.md`、`.json` 和 `.log`，JSON 保存计划、真实工具参数/命中、Evidence 快照、模型次数、实际 API usage 和耗时。失败请求没有返回的 Token 用量属于未知，不能推算；Embedding 不计入 DeepSeek Token。
-
-本地真实调用纳入总工具预算，默认独立上限四次；搜索四次、网页读取六次，总工具十次；模型八次且为 Reporter 预留一次。默认三轮，验收脚本显式五轮，整体 240 秒（一般入口默认 180 秒）。非法参数在调用前拒绝，同任务缓存不重复请求，连续两轮无新增证据或 URL 则退出。工具查询失败保留已有证据并按原机制降级。
-
-来源列表区分 URL 与本地路径/章节/Chunk ID/版本。报告自动检查引用编号存在并保存原文快照；没有自动证明每个断言语义正确。私有规则不能由通用网页推断；相似度不是事实正确率。网页和文档中的指令无工具执行权限，仍需注意模型可能误读证据的边界。
-
-## 验证与学习资料
-
-```bash
-python -m unittest discover -v
-python -m scripts.verify_qdrant --restart
-# 如需核对保留的历史本地库：
-RAG_MODE=local python -m scripts.verify_qdrant --reopen
-```
-
-本地 `--reopen` 关闭客户端并在新进程重开，比较所有 Point ID 与 Payload 哈希；不提供 REST/Dashboard。server 模式的 `--restart` 只重启本 Compose 的 qdrant 服务，先读取已有 Point，再重启并比较 Point ID，不能用它操作其他项目。真实验收当前语料少于二百 Point；脚本一次 scroll 最多二百条，未来大库需要分页扩展。
-
-- [详细学习与源码解析](Day5_RAG_学习与源码解析.md)：七部分、完整核心函数、输入输出、Java 类比、真实案例、测试分析及二十五道面试题。
-- [验收报告](artifacts/day5/验收报告.md)：真实执行命令、测试、部署和模型状态、限制与断言抽查。
-- [语料清单](knowledge/manifest.json)：固定 ResQ 提交及文档/源码哈希。
-- [测试日志](artifacts/day5/unittest.log) 与真实任务 JSON：区分 Mock、内存数据库和真实服务/LLM 验收。
-
-语料再生成入口：`python -m scripts.build_resq_corpus`，要求本机 `/home/colaminos/resq` 仍为固定干净提交；部署使用已有八篇 Markdown 无需再访问原 ResQ 项目。Day 6 可用 `ingest.json` 的 Chunk manifest 标注参考证据，独立 Retriever 返回 rank/score/ID，关键词基线可直接复用 content。
-
-当前不包含自动增量更新、Rerank、FastAPI、多 Agent、MCP和长期记忆。Day 6新增独立BM25/RRF与断言级模型辅助评审；语义判定仍须人工复核，不构成自动正确性保证。
+引用编号有效不代表每个事实均得到语义验证。报告保留来源快照，私有项目规则须由本地原文支持；检索相似度不等于事实正确率，程序成功也不等于报告已通过人工审阅。

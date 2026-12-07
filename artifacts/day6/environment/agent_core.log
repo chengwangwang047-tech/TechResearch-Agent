@@ -1,4 +1,0 @@
-{"case_id": "local_007", "status": "completed", "execution_success": true, "elapsed_seconds": 15.95511872300085}
-{"case_id": "mixed_001", "status": "completed", "execution_success": true, "elapsed_seconds": 31.883399419999478}
-{"case_id": "insufficient_001", "status": "completed", "execution_success": true, "elapsed_seconds": 16.530818926001302}
-artifacts/day6/runs/agent_core

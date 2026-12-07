@@ -6,7 +6,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'Day5_RAG_学习与源码解析.md'
+OUT=ROOT/'docs/learning/Day5_RAG_学习与源码解析.md'
 
 
 def source(path,symbol):
@@ -329,7 +329,7 @@ flowchart LR
 ''')
     for i,(path,symbol,title,io,steps,example,edge,why) in enumerate(LESSONS,1):
         snippet,line=source(path,symbol)
-        parts.append(f'\n### 3.{i} {title}\n\n位置：[{path}:{line}]({path}#L{line})，`{symbol}`。\n\n输入与输出：{io}\n\n```python\n{snippet}\n```\n\n分段解释：\n\n'+''.join(f'{n}. {step}\n' for n,step in enumerate(steps,1))+f'\n具体示例：{example}\n\n异常和边界：{edge}\n\n设计原因及模块关系：{why}\n')
+        parts.append(f'\n### 3.{i} {title}\n\n位置：[{path}:{line}](../../{path}#L{line})，`{symbol}`。\n\n输入与输出：{io}\n\n```python\n{snippet}\n```\n\n分段解释：\n\n'+''.join(f'{n}. {step}\n' for n,step in enumerate(steps,1))+f'\n具体示例：{example}\n\n异常和边界：{edge}\n\n设计原因及模块关系：{why}\n')
     parts.append('''
 ### 工具注册和 Prompt 的具体关系
 
@@ -486,6 +486,7 @@ RagAgentTests 用固定模型工具调用序列检查完整图：Planner→retri
 
 这些外部原理不能替代 ResQ 的私有源码依据；版本升级后须重新检查 API、Tokenizer 和模型指纹。
 ''')
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text('\n'.join(parts),encoding='utf-8')
     print(f'Generated {OUT.name}: {OUT.stat().st_size} bytes')
 

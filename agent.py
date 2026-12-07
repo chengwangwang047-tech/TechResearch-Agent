@@ -4,7 +4,7 @@ import time
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Literal
+from typing import Callable, Literal
 from urllib.parse import urlsplit
 
 from budget import BudgetExceeded, call_llm
@@ -352,7 +352,7 @@ def decide_node(state: ResearchState) -> dict:
     return {"llm_calls": work.llm_calls, "usage_records": work.usage_records, "messages": [*state.messages, message]}
 
 
-def tools_node(state: ResearchState) -> dict:
+def tools_node(state: ResearchState, *, on_event: Callable[[dict], None] | None = None) -> dict:
     work = replace(
         state,
         evidence=state.evidence.copy(),
@@ -366,6 +366,12 @@ def tools_node(state: ResearchState) -> dict:
     terminal_error = None
 
     for tool_call in state.messages[-1]["tool_calls"]:
+        function = tool_call.get("function")
+        function = function if isinstance(function, dict) else {}
+        tool_name = function.get("name")
+        attempted = terminal_error is None
+        if on_event is not None and attempted:
+            on_event({"event": "tool_started", "tool": tool_name})
 
         if terminal_error is not None:
             result = {"error": "任务已终止，工具未执行"}
@@ -383,8 +389,9 @@ def tools_node(state: ResearchState) -> dict:
             "失败" if "error" in result else "成功"
         )
 
-        function = tool_call.get("function")
-        function = function if isinstance(function, dict) else {}
+        if on_event is not None and attempted:
+            on_event({"event": "tool_completed", "tool": tool_name,
+                      "ok": "error" not in result, "cached": result.get("cached", False)})
         work.tool_events.append({"tool": function.get("name"),
                                  "arguments": function.get("arguments"),
                                  "result": result})
@@ -449,14 +456,27 @@ def after_tools(state: ResearchState) -> Literal["research", "report"]:
     return "research" if state.status == "running" else "report"
 
 
-def build_graph():
+def build_graph(on_event: Callable[[dict], None] | None = None):
     from langgraph.graph import END, START, StateGraph
 
+    def observed(name, function):
+        def invoke(state: ResearchState) -> dict:
+            if on_event is not None:
+                on_event({"event": "node_started", "node": name})
+            update = function(state, on_event=on_event) if name == "tools" else function(state)
+            if on_event is not None:
+                event = {"event": "node_completed", "node": name}
+                if name == "planner":
+                    event["plan"] = update.get("plan", [])
+                on_event(event)
+            return update
+        return invoke
+
     graph = StateGraph(ResearchState)
-    graph.add_node("planner", plan_node)
-    graph.add_node("decide", decide_node)
-    graph.add_node("tools", tools_node)
-    graph.add_node("reporter", report_node)
+    graph.add_node("planner", observed("planner", plan_node))
+    graph.add_node("decide", observed("decide", decide_node))
+    graph.add_node("tools", observed("tools", tools_node))
+    graph.add_node("reporter", observed("reporter", report_node))
 
     graph.add_edge(START, "planner")
     graph.add_conditional_edges(
@@ -472,11 +492,11 @@ def build_graph():
     return graph.compile()
 
 
-def run_agent(state: ResearchState) -> ResearchState:
+def run_agent(state: ResearchState, *, on_event: Callable[[dict], None] | None = None) -> ResearchState:
     require_sync_context()
     work = replace(state, deadline=task_deadline(state), usage_records=state.usage_records.copy())
     recursion_limit = max(25, 2 * min(work.max_rounds, work.max_model_calls) + 5)
-    result = build_graph().invoke(vars(work), config={"recursion_limit": recursion_limit})
+    result = build_graph(on_event=on_event).invoke(vars(work), config={"recursion_limit": recursion_limit})
     return ResearchState(**result)
 
 

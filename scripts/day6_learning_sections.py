@@ -499,7 +499,7 @@ K增大后Recall提高、Precision降低，是更多相关证据和更多噪声�
 
 最短学习闭环：先打开6.7.1和6.7.2，接着用6.7.4对照 `artifacts/day6/runs/retrieval_before/bm25_k3_local_003.json` 手算；再读6.7.6里的真实State、6.8.5的SQL定位。首次只运行BM25和离线测试，不需要生成API；真实Agent/Judge按自己的授权和预算显式执行。
 
-完整命令、各run路径、所有分子/分母与待人工项见 [真实报告](Day6_Evaluation_Report.md)。要上传普通ChatGPT逐节学习，使用 [源码汇总](Day6_Source_Code_Overview.md)，其中为实际源码和真实摘要，没有密钥或第三方库完整源码。完整原始报告、JSON和日志仍在项目内保留。
+完整命令、各run路径、所有分子/分母与待人工项见 [真实报告](../reports/Day6_Evaluation_Report.md)。要上传普通ChatGPT逐节学习，使用 [源码汇总](../source/Day6_Source_Code_Overview.md)，其中为实际源码和真实摘要，没有密钥或第三方库完整源码。完整原始报告、JSON和日志仍在项目内保留。
 
 参考实现与公开原理：RankBM25官方仓库说明需自行统一预处理；Jieba采用固定已安装版本；Redis锁与MySQL事务的公开文档仅解释通用原理，不替代ResQ实际源码。[RankBM25](https://github.com/dorianbrown/rank_bm25)、[Jieba](https://github.com/fxsjy/jieba)、[Redis锁](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/)、[MySQL事务](https://dev.mysql.com/doc/refman/8.4/en/commit.html)。
 '''

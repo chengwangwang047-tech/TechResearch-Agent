@@ -372,8 +372,9 @@ def main():
     report = make_report(*ctx)
     guide = build_guide(ctx, code, table, pct)
     overview = make_overview(ctx)
-    for name, text in [('Day6_Evaluation_Report.md',report),('Day6_Evaluation_Learning_Guide.md',guide),('Day6_Source_Code_Overview.md',overview)]:
-        target=DOCS/name
+    for category, name, text in [('reports','Day6_Evaluation_Report.md',report),('learning','Day6_Evaluation_Learning_Guide.md',guide),('source','Day6_Source_Code_Overview.md',overview)]:
+        target=DOCS/category/name
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text.strip()+'\n',encoding='utf-8')
         print(str(target.relative_to(ROOT)),len(text.encode('utf-8')),'bytes')
 
