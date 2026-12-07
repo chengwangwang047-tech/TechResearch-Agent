@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "documents": 8,
+  "chunks": 50,
+  "cases": 20,
+  "raw_retrieval_records_recomputed": 132,
+  "real_agent_executions": 5,
+  "real_unique_agent_cases": 3,
+  "real_model_attempts": 37,
+  "judge_reports_ok": 4,
+  "judge_reports_unknown": 1,
+  "actual_response_models": [
+    "deepseek-flash"
+  ],
+  "test_inventory": {
+    "test_agent.py": 20,
+    "test_evaluation.py": 45,
+    "test_rag.py": 30,
+    "test_reliability.py": 26
+  },
+  "document_sha256": {
+    "Day6_Evaluation_Report.md": "e4bd36b4547937f879a5e3ac3b5048e7a5c7c461d7e7da3a9c49d2559f4308b0",
+    "Day6_Evaluation_Learning_Guide.md": "df35c1ae801dd62b55089e9f8e80d3f95a92e123225e14c0ff835c9e2db00a64",
+    "Day6_Source_Code_Overview.md": "53249f25f3911e007f5fb294f6e94461c8b72c4371f7073388328315ecbbfa70"
+  },
+  "human_verified": false,
+  "qdrant": {
+    "status": "verified",
+    "points": 50,
+    "payloads_equal": true,
+    "collection_config": {
+      "params": {
+        "vectors": {
+          "embedding_63e416f409398f815561fe2f": {
+            "size": 512,
+            "distance": "Cosine",
+            "hnsw_config": null,
+            "quantization_config": null,
+            "on_disk": null,
+            "memory": null,
+            "datatype": null,
+            "multivector_config": null
+          }
+        },
+        "shard_number": 1,
+        "sharding_method": null,
+        "replication_factor": 1,
+        "write_consistency_factor": 1,
+        "read_fan_out_factor": null,
+        "read_fan_out_delay_ms": null,
+        "on_disk_payload": true,
+        "payload": null,
+        "id_tracker": null,
+        "sparse_vectors": null
+      },
+      "hnsw_config": {
+        "m": 16,
+        "ef_construct": 100,
+        "full_scan_threshold": 10000,
+        "max_indexing_threads": 0,
+        "on_disk": false,
+        "memory": null,
+        "payload_m": null,
+        "inline_storage": null
+      },
+      "optimizer_config": {
+        "deleted_threshold": 0.2,
+        "vacuum_min_vector_number": 1000,
+        "default_segment_number": 0,
+        "max_segment_size": null,
+        "memmap_threshold": null,
+        "indexing_threshold": 10000,
+        "flush_interval_sec": 5,
+        "max_optimization_threads": null,
+        "prevent_unoptimized": null
+      },
+      "wal_config": {
+        "wal_capacity_mb": 32,
+        "wal_segments_ahead": 0,
+        "wal_retain_closed": 1
+      },
+      "quantization_config": null,
+      "strict_mode_config": null,
+      "metadata": null
+    }
+  },
+  "qdrant_server": {
+    "title": "qdrant - vector search engine",
+    "version": "1.20.0",
+    "commit": "222b2e44ab1c3f17e8246396ead6558e45041df7"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "case_id": "local_007",
+  "question": "ResQ 的待确认预约超时后，资源状态和候补分别如何处理？",
+  "query_style": "colloquial",
+  "category": "local",
+  "method": "vector",
+  "k": 1,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "3887266dbae5d9cdab3b083660c111b3719e510d591921474414a9d19f9fd357",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "04_MySQL事务与条件更新.md",
+      "section": "ResQ MySQL 事务、时隙条件更新与状态流转 > 原子抢占时隙",
+      "content": "ResQ 按时隙状态抢占资源，不是一个总库存数字。reserveSlotIfAvailable 执行 UPDATE resource_slot SET status='RESERVED' WHERE id=slotId AND status='AVAILABLE' AND slot_end > NOW(3)。影响行数必须等于 1，否则预约冲突。",
+      "content_hash": "129fd47857ec5a244d0562095c5487cc982a357cb4f849a7f30f451531b45e11",
+      "token_count": 78,
+      "ordinal": 1,
+      "chunk_rule": "heading-token-v1",
+      "rank": 1,
+      "score": 0.6465659,
+      "point_id": "aa543e16-0b88-55a3-907c-8964c9c695e9"
+    }
+  ],
+  "timing": {
+    "embedding_calls": 1,
+    "embedding_probe_calls": 0,
+    "embedding_query_calls": 1,
+    "embedding_seconds": 0.006436461000703275,
+    "model_load_seconds_including_probe_and_fingerprint": 0.0,
+    "embedding_query_seconds": 0.0065536239999346435,
+    "qdrant_query_seconds_including_preflight": 0.009826397001234,
+    "worker_seconds": 0.016382062998673064,
+    "model": "BAAI/bge-small-zh-v1.5",
+    "vector_name": "embedding_63e416f409398f815561fe2f",
+    "mode": "server",
+    "collection": "techresearch_day5_v1",
+    "top_k": 1,
+    "threshold": null,
+    "total_seconds": 0.016555059999518562
+  },
+  "elapsed_seconds": 0.016578384000240476,
+  "metrics": {
+    "status": "ok",
+    "k": 1,
+    "returned": 1,
+    "hits": 0,
+    "relevant": 6,
+    "hit_rate": 0,
+    "recall": 0.0,
+    "precision": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "case_id": "local_001",
+  "question": "ResQ 从 X-Request-Id 到创建 PENDING 预约的完整调用顺序是什么？事务提交和 Redis SUCCESS 在什么位置？",
+  "query_style": "technical",
+  "category": "local",
+  "method": "bm25",
+  "k": 1,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "83a59ee1d464ee5e98700139836e22deea09a5ed9f5807ca9cd741838b9f0165",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "01_预约请求链路.md",
+      "section": "ResQ 预约请求完整处理链路 > 创建预约的调用顺序",
+      "content": "JWT 拦截器提供受信任的用户身份，ReservationController 校验 slotId、X-Request-Id，调用 ReservationLockService.create。\n锁服务先查 MySQL 合法重试；已有预约直接返回。新请求经过用户限流、Redis PROCESSING 登记、时隙 Redisson 锁，再调用独立的 ReservationService 事务代理。\n事务中再次查 requestId，条件抢占 AVAILABLE 且未结束的时隙，插入 PENDING 预约并设置 expireAt；登记提交后缓存失效，发布 ReservationCreatedEvent。\n事务返回后尝试把 Redis PROCESSING 更新为 SUCCESS。MySQL 已成功时，Redis SUCCESS 更新失败只记录日志，不把已成功预约改成失败。",
+      "content_hash": "7c937c3d67e8d19bb019842b4ea129e1a824ada63edd88abfb924a4244b72655",
+      "token_count": 174,
+      "ordinal": 1,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "be23148b-8731-5224-b681-b9fc916d441e",
+      "rank": 1,
+      "score": 15.224516565448262
+    }
+  ],
+  "timing": {
+    "bm25_query_seconds": 0.0005871470002603019
+  },
+  "elapsed_seconds": 0.0005916150003031362,
+  "metrics": {
+    "status": "ok",
+    "k": 1,
+    "returned": 1,
+    "hits": 1,
+    "relevant": 7,
+    "hit_rate": 1,
+    "recall": 0.14285714285714285,
+    "precision": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+  }
+}

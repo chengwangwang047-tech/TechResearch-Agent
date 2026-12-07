@@ -1,0 +1,24 @@
+{
+  "kind": "summary",
+  "created_at": "2026-12-07T19:37:51.925581+08:00",
+  "config": {
+    "suite_hash": "67c3e21fcea079ae8c0df2f2c99773a13292281ceb08af63d8a17282a51470d0",
+    "retrieval_run": "artifacts/day6/runs/retrieval_before",
+    "agent_run": "artifacts/day6/runs/agent_core",
+    "judge_run": "artifacts/day6/runs/judge_core",
+    "case_ids": null
+  },
+  "environment": {
+    "python": "3.12.3",
+    "packages": {
+      "jieba": "0.42.1",
+      "rank-bm25": "0.2.2",
+      "fastembed": "0.9.1",
+      "qdrant-client": "1.20.0",
+      "httpx": "0.29.0",
+      "langgraph": "1.2.25"
+    },
+    "git_head": "a94b1e9163253ab889c5cb309796af3dc37009e0",
+    "code_hash": "409c8203511195e1a6000a371e222cfdfa68692acb01cff7ba12f6f8958b01f5"
+  }
+}

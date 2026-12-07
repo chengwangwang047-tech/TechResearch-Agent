@@ -1,0 +1,114 @@
+{
+  "bm25": {
+    "build_seconds": 0.34293187399998715,
+    "config": {
+      "tokenizer": "nfkc-jieba-HMM-false-identifiers-casefold-v1",
+      "dictionary_sha256": "7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8",
+      "k1": 1.5,
+      "b": 0.75,
+      "epsilon": 0.25,
+      "text_fields": [
+        "content"
+      ],
+      "no_match": "return_empty",
+      "stopwords": null,
+      "tie_break": "chunk_id ascending"
+    }
+  },
+  "collection_audit": {
+    "status": "verified",
+    "points": 50,
+    "payloads_equal": true,
+    "collection_config": {
+      "params": {
+        "vectors": {
+          "embedding_63e416f409398f815561fe2f": {
+            "size": 512,
+            "distance": "Cosine",
+            "hnsw_config": null,
+            "quantization_config": null,
+            "on_disk": null,
+            "memory": null,
+            "datatype": null,
+            "multivector_config": null
+          }
+        },
+        "shard_number": 1,
+        "sharding_method": null,
+        "replication_factor": 1,
+        "write_consistency_factor": 1,
+        "read_fan_out_factor": null,
+        "read_fan_out_delay_ms": null,
+        "on_disk_payload": true,
+        "payload": null,
+        "id_tracker": null,
+        "sparse_vectors": null
+      },
+      "hnsw_config": {
+        "m": 16,
+        "ef_construct": 100,
+        "full_scan_threshold": 10000,
+        "max_indexing_threads": 0,
+        "on_disk": false,
+        "memory": null,
+        "payload_m": null,
+        "inline_storage": null
+      },
+      "optimizer_config": {
+        "deleted_threshold": 0.2,
+        "vacuum_min_vector_number": 1000,
+        "default_segment_number": 0,
+        "max_segment_size": null,
+        "memmap_threshold": null,
+        "indexing_threshold": 10000,
+        "flush_interval_sec": 5,
+        "max_optimization_threads": null,
+        "prevent_unoptimized": null
+      },
+      "wal_config": {
+        "wal_capacity_mb": 32,
+        "wal_segments_ahead": 0,
+        "wal_retain_closed": 1
+      },
+      "quantization_config": null,
+      "strict_mode_config": null,
+      "metadata": null
+    }
+  },
+  "vector_warmup": {
+    "results": [
+      {
+        "chunk_id": "f5cdc832255093d65701f0818f68ebb7676a9e3bda903f9d9dc430a77cd78926",
+        "project": "ResQ",
+        "version": "resq-4384437-day5-v1",
+        "source": "01_预约请求链路.md",
+        "section": "ResQ 预约请求完整处理链路 > 源码依据 1：reservation-flow",
+        "content": "来源：`docs/reservation-flow.md`，第 1—37 行，提交 `4384437e26c6cdb9231d3b7901abf07ae8a4832a`。\n\n```markdown\n# 预约业务流程\n\n本说明以当前 src/main 下的 Controller、Service、Mapper 和事务实现为准。早期内存模型与事务设计原文已归档，见 [学习归档索引](learning-archive.md)。\n\n## 创建预约\n\n1. JWT 拦截器校验身份，Controller 取得服务端用户 ID，校验 slotId 与 X-Request-Id。\n2. ReservationLockService 先从 MySQL 查询合法重试；新请求执行用户限流、登记 Redis PROCESSING，再获取对应时隙的 Redisson 锁。\n3. ReservationService.create 在事务中重新检查 requestId，以条件 SQL 把 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED。受影响行数必须为 1。\n4. 插入 PENDING 预约并设置 expireAt；插入失败会回滚时隙抢占。登记提交后缓存删除，发布应用事件。\n5. 返回事务服务后更新 Redis SUCCESS。幂等请求仍以 MySQL 记录为最终依据；部分 Redis/Redisson 连接故障使用既有 MySQL 兜底分支。\n\nSpring 提交后事件监听器负责发送通知和超时消息。当前发送失败存在既有可靠性边界，不能据此宣称端到端消息不丢失。",
+        "content_hash": "e88c8387e888a1b2e2b614a320cf3d8829437542f04a994796d45ae56935c577",
+        "token_count": 391,
+        "ordinal": 3,
+        "chunk_rule": "heading-token-v1",
+        "rank": 1,
+        "score": 0.41678083,
+        "point_id": "32b81646-75e4-5601-8d56-0283b25edd06"
+      }
+    ],
+    "metrics": {
+      "embedding_calls": 2,
+      "embedding_probe_calls": 1,
+      "embedding_query_calls": 1,
+      "embedding_seconds": 0.011457149999841931,
+      "model_load_seconds_including_probe_and_fingerprint": 0.22074887599956128,
+      "embedding_query_seconds": 0.005702751999706379,
+      "qdrant_query_seconds_including_preflight": 0.018834113001503283,
+      "worker_seconds": 0.2818658219985082,
+      "model": "BAAI/bge-small-zh-v1.5",
+      "vector_name": "embedding_63e416f409398f815561fe2f",
+      "mode": "server",
+      "collection": "techresearch_day5_v1",
+      "top_k": 1,
+      "threshold": null,
+      "total_seconds": 0.9599449219986127
+    }
+  }
+}

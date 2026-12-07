@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "api_key_configured_for_process": false,
+  "dotenv_disabled": true,
+  "bm25_metrics_match_frozen_baseline": true,
+  "compile": "passed",
+  "pip_check": "passed"
+}

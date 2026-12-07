@@ -1,0 +1,58 @@
+{
+  "case_id": "local_009",
+  "question": "如果预约时 Redis 连不上，ResQ 还能靠什么挡住同一位置被重复占用？只是没抢到锁也算这种故障吗？",
+  "query_style": "colloquial",
+  "category": "local",
+  "method": "vector",
+  "k": 1,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "28ae07730c7001afce81f5524f8a58a7ec426cccc60447b3680581ee2b6142fb",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "03_Redis分布式锁.md",
+      "section": "ResQ Redis 分布式锁与 MySQL 兜底 > 明确的兜底分支",
+      "content": "createWithSlotLockOrFallback 只捕获 Redisson RedisConnectionException 与 RedisTimeoutException，转到 createWithoutRedis。普通锁竞争失败抛 ReservationBusyException，不等于 Redis 故障。MySQL 兜底保留 requestId 历史查询及条件更新。",
+      "content_hash": "a7451345e64844591fbb490f77831cb2dfd0933294eb8501043cd812d4da77e2",
+      "token_count": 46,
+      "ordinal": 3,
+      "chunk_rule": "heading-token-v1",
+      "rank": 1,
+      "score": 0.6606466,
+      "point_id": "d8cf2464-f023-5244-a569-1f7cee4f4c2a"
+    }
+  ],
+  "timing": {
+    "embedding_calls": 1,
+    "embedding_probe_calls": 0,
+    "embedding_query_calls": 1,
+    "embedding_seconds": 0.008146017000399297,
+    "model_load_seconds_including_probe_and_fingerprint": 0.0,
+    "embedding_query_seconds": 0.008273445999293472,
+    "qdrant_query_seconds_including_preflight": 0.009766757999386755,
+    "worker_seconds": 0.018042142000922468,
+    "model": "BAAI/bge-small-zh-v1.5",
+    "vector_name": "embedding_63e416f409398f815561fe2f",
+    "mode": "server",
+    "collection": "techresearch_day5_v1",
+    "top_k": 1,
+    "threshold": null,
+    "total_seconds": 0.018223192999357707
+  },
+  "elapsed_seconds": 0.018246674999318202,
+  "metrics": {
+    "status": "ok",
+    "k": 1,
+    "returned": 1,
+    "hits": 1,
+    "relevant": 6,
+    "hit_rate": 1,
+    "recall": 0.16666666666666666,
+    "precision": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+  }
+}

@@ -1,0 +1,21 @@
+Collecting jieba==0.42.1
+  Downloading jieba-0.42.1.tar.gz (19.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 19.2/19.2 MB 333.2 kB/s eta 0:00:00
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting rank-bm25==0.2.2
+  Downloading rank_bm25-0.2.2-py3-none-any.whl.metadata (3.2 kB)
+Requirement already satisfied: numpy in ./.venv/lib/python3.12/site-packages (from rank-bm25==0.2.2) (2.5.5)
+Downloading rank_bm25-0.2.2-py3-none-any.whl (8.6 kB)
+Building wheels for collected packages: jieba
+  Building wheel for jieba (pyproject.toml): started
+  Building wheel for jieba (pyproject.toml): finished with status 'done'
+  Created wheel for jieba: filename=jieba-0.42.1-py3-none-any.whl size=19314509 sha256=0cb7c79cded8419a98996830f6f12b9ed42a35ef09cd7fdf5fc20447c1c4d85f
+  Stored in directory: /home/colaminos/.cache/pip/wheels/08/a1/a3/5c8ac52cc2f5782ffffc34c95c57c8e5ecb3063dc69541ee7c
+Successfully built jieba
+Installing collected packages: jieba, rank-bm25
+Successfully installed jieba-0.42.1 rank-bm25-0.2.2

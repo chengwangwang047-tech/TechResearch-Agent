@@ -1,0 +1,58 @@
+{
+  "case_id": "local_003",
+  "question": "ResQ 的 Redisson 锁键粒度是什么？tryLock(2, TimeUnit.SECONDS) 是等待时间还是固定租约，如何解锁？",
+  "query_style": "technical",
+  "category": "local",
+  "method": "vector",
+  "k": 1,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "f8603a46774380e97d66dee72cfc516d9a4962bb0439aa9042ff515884bb7303",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "03_Redis分布式锁.md",
+      "section": "ResQ Redis 分布式锁与 MySQL 兜底 > 锁的粒度与调用方式",
+      "content": "ReservationLockService.createWithSlotLock 使用 resq:lock:slot: 加 slotId 作为 Redisson 锁键。同一时隙竞争同一把锁，不同 slotId 使用不同锁。tryLock(2, TimeUnit.SECONDS) 等待最多两秒；没有显式指定 leaseTime，不可误读为固定两秒租约。\n持锁后调用独立 ReservationService.create，事务由 Spring 代理管理。finally 中只在拿到锁且当前线程持有时解锁；清理异常要保留原始业务异常。",
+      "content_hash": "6c96300e0a9baadee9620c73b94aff8526657e76171bfe7e1fcca01a33420328",
+      "token_count": 130,
+      "ordinal": 1,
+      "chunk_rule": "heading-token-v1",
+      "rank": 1,
+      "score": 0.7351262,
+      "point_id": "c35feee5-b881-5eb6-9a52-363c38ca5510"
+    }
+  ],
+  "timing": {
+    "embedding_calls": 1,
+    "embedding_probe_calls": 0,
+    "embedding_query_calls": 1,
+    "embedding_seconds": 0.008465362001516041,
+    "model_load_seconds_including_probe_and_fingerprint": 0.0,
+    "embedding_query_seconds": 0.008606028999565751,
+    "qdrant_query_seconds_including_preflight": 0.011353986999893095,
+    "worker_seconds": 0.019962829999712994,
+    "model": "BAAI/bge-small-zh-v1.5",
+    "vector_name": "embedding_63e416f409398f815561fe2f",
+    "mode": "server",
+    "collection": "techresearch_day5_v1",
+    "top_k": 1,
+    "threshold": null,
+    "total_seconds": 0.02016518300115422
+  },
+  "elapsed_seconds": 0.02019079599995166,
+  "metrics": {
+    "status": "ok",
+    "k": 1,
+    "returned": 1,
+    "hits": 1,
+    "relevant": 2,
+    "hit_rate": 1,
+    "recall": 0.5,
+    "precision": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+  }
+}

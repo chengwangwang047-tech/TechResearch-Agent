@@ -1,0 +1,58 @@
+{
+  "case_id": "local_012",
+  "question": "ResQ 把没时段的空列表也当缓存命中吗？改完数据库却暂时删不掉缓存怎么办，重启后重试还在吗？",
+  "query_style": "colloquial",
+  "category": "local",
+  "method": "vector",
+  "k": 1,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "c2b1a34ac763ff4aa28b82ee2d577326998d2ff513b0c840117b022440a51784",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "08_缓存与限流.md",
+      "section": "ResQ 缓存、限流与工程一致性边界 > 提交后失效与有界重试",
+      "content": "ResourceSlotCacheInvalidator 在真实事务且同步可用时注册 afterCommit 删除缓存，否则立即删除。删除失败加入进程内 ConcurrentLinkedQueue；每次调度最多处理 100 个，默认每轮结束后等待五秒，最多三次后台重试。队列不持久，进程重启丢失，TTL 兜底；数据库与缓存更新非原子。",
+      "content_hash": "29b059dd3ae2f07bae37867c66ebb8c33b7c67bac84ac1252cbe6728fd0fb596",
+      "token_count": 99,
+      "ordinal": 2,
+      "chunk_rule": "heading-token-v1",
+      "rank": 1,
+      "score": 0.7619804,
+      "point_id": "435a3d53-b2ad-580b-a185-9832cc416246"
+    }
+  ],
+  "timing": {
+    "embedding_calls": 1,
+    "embedding_probe_calls": 0,
+    "embedding_query_calls": 1,
+    "embedding_seconds": 0.008346840000740485,
+    "model_load_seconds_including_probe_and_fingerprint": 0.0,
+    "embedding_query_seconds": 0.00847809999868332,
+    "qdrant_query_seconds_including_preflight": 0.010001970000303118,
+    "worker_seconds": 0.018482441999367438,
+    "model": "BAAI/bge-small-zh-v1.5",
+    "vector_name": "embedding_63e416f409398f815561fe2f",
+    "mode": "server",
+    "collection": "techresearch_day5_v1",
+    "top_k": 1,
+    "threshold": null,
+    "total_seconds": 0.01873025399981998
+  },
+  "elapsed_seconds": 0.018753315000139992,
+  "metrics": {
+    "status": "ok",
+    "k": 1,
+    "returned": 1,
+    "hits": 1,
+    "relevant": 4,
+    "hit_rate": 1,
+    "recall": 0.25,
+    "precision": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+  }
+}

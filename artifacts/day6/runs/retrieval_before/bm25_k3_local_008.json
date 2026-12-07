@@ -1,0 +1,74 @@
+{
+  "case_id": "local_008",
+  "question": "用户连点两次预约，拿同一个请求号再来，ResQ 怎么避免重复下单？把这个号换给另一个人或另一个时段行吗？",
+  "query_style": "colloquial",
+  "category": "local",
+  "method": "bm25",
+  "k": 3,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "a71369a5ce3625fe8c1f3627c973d049adc2b693282aaa92792eb7f306815fd2",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "02_确认与超时取消.md",
+      "section": "ResQ 待确认预约、确认与超时取消机制 > 源码依据 1：ReservationService",
+      "content": "来源：`src/main/java/com/resq/service/ReservationService.java`，第 289—329 行，提交 `4384437e26c6cdb9231d3b7901abf07ae8a4832a`。\n\n```java\npublic Reservation confirm(\n            Long authenticatedUserId,\n            Long reservationId) {\n\n        // 1. 查询预约并校验用户归属\n        Reservation existing = findById(\n                authenticatedUserId,\n                reservationId);\n\n        // 2. 已经确认的预约，直接返回\n        if (\"CONFIRMED\".equals(existing.getStatus())) {\n            return existing;\n        }\n\n        // 3. MySQL 条件更新，尝试确认预约\n        int updated = reservationMapper\n                .confirmIfPendingAndNotExpired(\n                        reservationId,\n                        authenticatedUserId);\n\n        // 4. 更新失败，重新检查状态\n        if (updated != 1) {\n\n            Reservation latest = findById(\n                    authenticatedUserId,\n                    reservationId);\n\n            // 可能是另一个并发确认请求已经成功\n            if (\"CONFIRMED\".equals(latest.getStatus())) {\n                return latest;\n            }\n\n            throw new ReservationConflictException(\n                    \"预约已取消、已过期或超过确认期限，无法确认\");\n        }\n\n        // 5. 返回更新后的预约\n        return findById(authenticatedUserId, reservationId);\n    }\n```",
+      "content_hash": "5d61eee53c97b2eda2256022b76062bcf445ebd11711fc88ba0b6a32f15bc455",
+      "token_count": 307,
+      "ordinal": 5,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "97d77f5d-56bc-5e69-8046-a3625fe3ee6f",
+      "rank": 1,
+      "score": 12.711580530769178
+    },
+    {
+      "chunk_id": "83a59ee1d464ee5e98700139836e22deea09a5ed9f5807ca9cd741838b9f0165",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "01_预约请求链路.md",
+      "section": "ResQ 预约请求完整处理链路 > 创建预约的调用顺序",
+      "content": "JWT 拦截器提供受信任的用户身份，ReservationController 校验 slotId、X-Request-Id，调用 ReservationLockService.create。\n锁服务先查 MySQL 合法重试；已有预约直接返回。新请求经过用户限流、Redis PROCESSING 登记、时隙 Redisson 锁，再调用独立的 ReservationService 事务代理。\n事务中再次查 requestId，条件抢占 AVAILABLE 且未结束的时隙，插入 PENDING 预约并设置 expireAt；登记提交后缓存失效，发布 ReservationCreatedEvent。\n事务返回后尝试把 Redis PROCESSING 更新为 SUCCESS。MySQL 已成功时，Redis SUCCESS 更新失败只记录日志，不把已成功预约改成失败。",
+      "content_hash": "7c937c3d67e8d19bb019842b4ea129e1a824ada63edd88abfb924a4244b72655",
+      "token_count": 174,
+      "ordinal": 1,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "be23148b-8731-5224-b681-b9fc916d441e",
+      "rank": 2,
+      "score": 8.060732683590341
+    },
+    {
+      "chunk_id": "3887266dbae5d9cdab3b083660c111b3719e510d591921474414a9d19f9fd357",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "04_MySQL事务与条件更新.md",
+      "section": "ResQ MySQL 事务、时隙条件更新与状态流转 > 原子抢占时隙",
+      "content": "ResQ 按时隙状态抢占资源，不是一个总库存数字。reserveSlotIfAvailable 执行 UPDATE resource_slot SET status='RESERVED' WHERE id=slotId AND status='AVAILABLE' AND slot_end > NOW(3)。影响行数必须等于 1，否则预约冲突。",
+      "content_hash": "129fd47857ec5a244d0562095c5487cc982a357cb4f849a7f30f451531b45e11",
+      "token_count": 78,
+      "ordinal": 1,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "aa543e16-0b88-55a3-907c-8964c9c695e9",
+      "rank": 3,
+      "score": 7.354040622657234
+    }
+  ],
+  "timing": {
+    "bm25_query_seconds": 0.0003426120001677191
+  },
+  "elapsed_seconds": 0.00034538300133135635,
+  "metrics": {
+    "status": "ok",
+    "k": 3,
+    "returned": 3,
+    "hits": 1,
+    "relevant": 5,
+    "hit_rate": 1,
+    "recall": 0.2,
+    "precision": 0.3333333333333333,
+    "mrr": 0.5,
+    "ndcg": 0.2960819109658652
+  }
+}

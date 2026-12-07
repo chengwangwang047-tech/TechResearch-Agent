@@ -1,0 +1,243 @@
+{
+  "status": "ok",
+  "judgment": {
+    "claims": [
+      {
+        "text": "待确认（PENDING）预约超时后，系统通过 `expireIfPendingAndDue` 仅将“已到期且仍为 PENDING”的预约条件更新为 **EXPIRED**（自动超时），区别于主动取消产生的 CANCELLED [S2]。",
+        "requires_citation": true,
+        "evidence_ids": [
+          "S2"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "S2",
+            "quote": "自动超时实际状态是 EXPIRED，主动取消是 CANCELLED。expireIfPendingAndDue 仅把到期且仍 PENDING 的预约更新为 EXPIRED。"
+          }
+        ],
+        "verdict": "SUPPORTED",
+        "correctness": "CORRECT",
+        "reason": "原文明确区分超时 EXPIRED 与取消 CANCELLED，并说明仅更新到期且仍 PENDING 的预约。"
+      },
+      {
+        "text": "若条件更新影响行数为 0（状态已被其他流程改变），返回 false，**不能释放时隙** [S2][S3]。",
+        "requires_citation": true,
+        "evidence_ids": [
+          "S2",
+          "S3"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "S2",
+            "quote": "影响行数为 0 时返回 false，不能释放时隙。"
+          },
+          {
+            "evidence_id": "S3",
+            "quote": "重复取消、确认后取消或状态竞争导致条件更新失败，返回 409，不能再次释放新预约占用的时隙。"
+          }
+        ],
+        "verdict": "SUPPORTED",
+        "correctness": "CORRECT",
+        "reason": "引文支持条件更新失败时不得释放时隙。"
+      },
+      {
+        "text": "本次获得的证据显示，现行 `WaitlistService` **未实现取消预约后的自动递补**，不得由 ZSet 数据结构推断已有自动递补逻辑 [S5]。",
+        "requires_citation": true,
+        "evidence_ids": [
+          "S5"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "S5",
+            "quote": "现行 WaitlistService 未实现取消预约后的自动递补、VIP 优先级或多级配额。不得由 ZSet 数据结构推出已有自动递补。"
+          }
+        ],
+        "verdict": "SUPPORTED",
+        "correctness": "CORRECT",
+        "reason": "原文明确说明未实现自动递补，并禁止由 ZSet 推断。"
+      }
+    ],
+    "points": [
+      {
+        "index": 0,
+        "status": "COVERED",
+        "report_quote": "系统通过 `expireIfPendingAndDue` 仅将“已到期且仍为 PENDING”的预约条件更新为 **EXPIRED**（自动超时），区别于主动取消产生的 CANCELLED [S2]。",
+        "reason": "覆盖到期且仍 PENDING 才置 EXPIRED。"
+      },
+      {
+        "index": 1,
+        "status": "COVERED",
+        "report_quote": "更新成功后，**在同一个事务内释放 RESERVED 时隙**；若释放失败则抛出异常回滚，事务提交后失效缓存 [S2]。",
+        "reason": "覆盖事务内释放、失败回滚与提交后失效缓存。"
+      },
+      {
+        "index": 2,
+        "status": "COVERED",
+        "report_quote": "本次获得的证据显示，现行 `WaitlistService` **未实现取消预约后的自动递补**，不得由 ZSet 数据结构推断已有自动递补逻辑 [S5]。",
+        "reason": "覆盖候补仅加入与排名、无自动递补证据且不得虚构。"
+      }
+    ],
+    "relevance": "HIGH",
+    "insufficiency": "PASS",
+    "false_refusal": false,
+    "overall": "PASS",
+    "limitations": [
+      "未获得候补自动转正的直接实现证据，报告已如实标注资料缺口。"
+    ]
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "usage": {
+        "prompt_tokens": 7110,
+        "completion_tokens": 697,
+        "total_tokens": 7807,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 7110
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "message": {
+          "role": "assistant",
+          "content": "{\"claims\":[{\"text\":\"待确认（PENDING）预约超时后，系统通过 `expireIfPendingAndDue` 仅将“已到期且仍为 PENDING”的预约条件更新为 **EXPIRED**（自动超时），区别于主动取消产生的 CANCELLED [S2]。\",\"requires_citation\":true,\"evidence_ids\":[\"S2\"],\"quotes\":[{\"evidence_id\":\"S2\",\"quote\":\"自动超时实际状态是 EXPIRED，主动取消是 CANCELLED。expireIfPendingAndDue 仅把到期且仍 PENDING 的预约更新为 EXPIRED。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"引用原文完整支持超时状态为 EXPIRED 且条件为到期的 PENDING。\"},{\"text\":\"超时处理由 RabbitMQ TTL 到期转死信队列的消费者与 `ReservationExpirationScheduler` 补偿扫描共同触发，两者均以数据库状态条件约束重复触发；扫描默认首轮等待 10000 毫秒、每轮完成后等待 60000 毫秒，每批最多 100 条 [S1]。\",\"requires_citation\":true,\"evidence_ids\":[\"S1\"],\"quotes\":[{\"evidence_id\":\"S1\",\"quote\":\"ReservationExpirationScheduler 默认每轮完成后等待 60000 毫秒扫描，首次默认等待 10000 毫秒，每批最多 100 条。MQ 和补偿扫描都以数据库状态条件约束重复触发。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"引用原文覆盖触发方式与扫描参数。\"},{\"text\":\"本次获得的证据显示，现行 `WaitlistService` **未实现取消预约后的自动递补**，不得由 ZSet 数据结构推断已有自动递补逻辑 [S5]。\",\"requires_citation\":true,\"evidence_ids\":[\"S5\"],\"quotes\":[{\"evidence_id\":\"S5\",\"quote\":\"现行 WaitlistService 未实现取消预约后的自动递补、VIP 优先级或多级配额。不得由 ZSet 数据结构推出已有自动递补。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"原文明确未实现自动递补。\"}],\"points\":[{\"index\":0,\"status\":\"COVERED\",\"report_quote\":\"仅当预约仍为 PENDING 且 `expire_at <= NOW(3)` 时，条件更新为 EXPIRED\",\"reason\":\"覆盖到期且仍 PENDING 才更新 EXPIRED。\"},{\"index\":1,\"status\":\"COVERED\",\"report_quote\":\"更新成功后在同一事务内释放 RESERVED 时隙；若释放失败则抛出异常回滚，事务提交后失效缓存 [S2]\",\"reason\":\"覆盖事务释放、失败回滚、提交后失效缓存。\"},{\"index\":2,\"status\":\"COVERED\",\"report_quote\":\"本次获得的证据显示，现行 `WaitlistService` **未实现取消预约后的自动递补**\",\"reason\":\"覆盖候补仅加入与排名、无自动递补证据。\"}],\"relevance\":\"HIGH\",\"insufficiency\":\"PASS\",\"false_refusal\":false,\"overall\":\"PASS\",\"limitations\":[\"候补转正链路本身无原文，报告已如实标注资料缺口。\"]}"
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7110,
+          "completion_tokens": 697,
+          "total_tokens": 7807,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "prompt_cache_hit_tokens": 0,
+          "prompt_cache_miss_tokens": 7110
+        }
+      },
+      "model": "deepseek-flash",
+      "status": "failed",
+      "error_type": "ValueError",
+      "error": "Covered point needs verbatim answer evidence",
+      "seconds": 2.901119841999389
+    },
+    {
+      "attempt": 2,
+      "usage": {
+        "prompt_tokens": 7134,
+        "completion_tokens": 727,
+        "total_tokens": 7861,
+        "prompt_tokens_details": {
+          "cached_tokens": 6912
+        },
+        "prompt_cache_hit_tokens": 6912,
+        "prompt_cache_miss_tokens": 222
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "message": {
+          "role": "assistant",
+          "content": "{\"claims\":[{\"text\":\"待确认（PENDING）预约超时后，系统通过 `expireIfPendingAndDue` 仅将“已到期且仍为 PENDING”的预约条件更新为 **EXPIRED**（自动超时），区别于主动取消产生的 CANCELLED [S2]。\",\"requires_citation\":true,\"evidence_ids\":[\"S2\"],\"quotes\":[{\"evidence_id\":\"S2\",\"quote\":\"自动超时实际状态是 EXPIRED，主动取消是 CANCELLED。expireIfPendingAndDue 仅把到期且仍 PENDING 的预约更新为 EXPIRED。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"原文明确区分超时 EXPIRED 与取消 CANCELLED，并说明仅更新到期且仍 PENDING 的预约。\"},{\"text\":\"若条件更新影响行数为 0（状态已被其他流程改变），返回 false，**不能释放时隙** [S2][S3]。\",\"requires_citation\":true,\"evidence_ids\":[\"S2\",\"S3\"],\"quotes\":[{\"evidence_id\":\"S2\",\"quote\":\"影响行数为 0 时返回 false，不能释放时隙。\"},{\"evidence_id\":\"S3\",\"quote\":\"重复取消、确认后取消或状态竞争导致条件更新失败，返回 409，不能再次释放新预约占用的时隙。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"引文支持条件更新失败时不得释放时隙。\"},{\"text\":\"本次获得的证据显示，现行 `WaitlistService` **未实现取消预约后的自动递补**，不得由 ZSet 数据结构推断已有自动递补逻辑 [S5]。\",\"requires_citation\":true,\"evidence_ids\":[\"S5\"],\"quotes\":[{\"evidence_id\":\"S5\",\"quote\":\"现行 WaitlistService 未实现取消预约后的自动递补、VIP 优先级或多级配额。不得由 ZSet 数据结构推出已有自动递补。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"原文明确说明未实现自动递补，并禁止由 ZSet 推断。\"}],\"points\":[{\"index\":0,\"status\":\"COVERED\",\"report_quote\":\"系统通过 `expireIfPendingAndDue` 仅将“已到期且仍为 PENDING”的预约条件更新为 **EXPIRED**（自动超时），区别于主动取消产生的 CANCELLED [S2]。\",\"reason\":\"覆盖到期且仍 PENDING 才置 EXPIRED。\"},{\"index\":1,\"status\":\"COVERED\",\"report_quote\":\"更新成功后，**在同一个事务内释放 RESERVED 时隙**；若释放失败则抛出异常回滚，事务提交后失效缓存 [S2]。\",\"reason\":\"覆盖事务内释放、失败回滚与提交后失效缓存。\"},{\"index\":2,\"status\":\"COVERED\",\"report_quote\":\"本次获得的证据显示，现行 `WaitlistService` **未实现取消预约后的自动递补**，不得由 ZSet 数据结构推断已有自动递补逻辑 [S5]。\",\"reason\":\"覆盖候补仅加入与排名、无自动递补证据且不得虚构。\"}],\"relevance\":\"HIGH\",\"insufficiency\":\"PASS\",\"false_refusal\":false,\"overall\":\"PASS\",\"limitations\":[\"未获得候补自动转正的直接实现证据，报告已如实标注资料缺口。\"]}"
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 7134,
+          "completion_tokens": 727,
+          "total_tokens": 7861,
+          "prompt_tokens_details": {
+            "cached_tokens": 6912
+          },
+          "prompt_cache_hit_tokens": 6912,
+          "prompt_cache_miss_tokens": 222
+        }
+      },
+      "model": "deepseek-flash",
+      "status": "ok",
+      "seconds": 3.00729716800015
+    }
+  ],
+  "quality": {
+    "reviewed_claims": 3,
+    "unknown_claims": 0,
+    "supported_claims": 3,
+    "contradicted_claims": 0,
+    "insufficient_claims": 0,
+    "faithfulness_sample_fraction": [
+      3,
+      3
+    ],
+    "citation_support_sample_fraction": [
+      3,
+      3
+    ],
+    "citation_coverage_sample_fraction": [
+      3,
+      3
+    ],
+    "correctness_sample_fraction": [
+      3,
+      3
+    ],
+    "completeness_fraction": [
+      3,
+      3
+    ],
+    "unknown_points": 0,
+    "scope": "Key-claim sample only; total important claims and unreviewed remainder are UNKNOWN"
+  },
+  "api_usage": {
+    "attempts": 2,
+    "fields": {
+      "prompt_tokens": {
+        "known_sum": 14244,
+        "known_requests": 2,
+        "unknown_requests": 0
+      },
+      "completion_tokens": {
+        "known_sum": 1424,
+        "known_requests": 2,
+        "unknown_requests": 0
+      },
+      "total_tokens": {
+        "known_sum": 15668,
+        "known_requests": 2,
+        "unknown_requests": 0
+      },
+      "prompt_cache_hit_tokens": {
+        "known_sum": 6912,
+        "known_requests": 2,
+        "unknown_requests": 0
+      },
+      "prompt_cache_miss_tokens": {
+        "known_sum": 7332,
+        "known_requests": 2,
+        "unknown_requests": 0
+      }
+    },
+    "actual_cost": null,
+    "cost_note": "No verified billing tariff for the configured endpoint; unreported attempts may be billed"
+  },
+  "case_id": "local_007",
+  "elapsed_seconds": 5.937186117998863,
+  "citation_validity": {
+    "occurrences": 32,
+    "valid_occurrences": 32,
+    "fraction": 1.0,
+    "used_unique": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7"
+    ],
+    "invalid_unique": [],
+    "note": "Answer body only; generated source list/snapshots are excluded"
+  },
+  "report_hash": "f11095a667fd2963cec40d9f62793f30309e942e5cfbc2108cf9f3a4fb5829d3",
+  "agent_record_hash": "c396c562acec64a0033867461ed66d65d4fcf907fc2eab3d88034e6c1fd06f38",
+  "human_verified": false,
+  "review_method": "DeepSeek API LLM-as-a-Judge; no independent human review",
+  "unreviewed_important_claim_count": null
+}

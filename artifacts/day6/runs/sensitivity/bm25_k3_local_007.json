@@ -1,0 +1,74 @@
+{
+  "case_id": "local_007",
+  "question": "ResQ 的待确认预约超时后，资源状态和候补分别如何处理？",
+  "query_style": "colloquial",
+  "category": "local",
+  "method": "bm25",
+  "k": 3,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "3e4e9b7286276656e31216e0780a4a0a44015497431d6a0a356674fe871c674d",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "01_预约请求链路.md",
+      "section": "ResQ 预约请求完整处理链路 > 源码依据 1：reservation-flow",
+      "content": "事件监听器负责发送通知和超时消息。当前发送失败存在既有可靠性边界，不能据此宣称端到端消息不丢失。缓存与数据库也不是原子更新。\n\n## 状态变化\n\n| 入口 | 条件与结果 |\n| --- | --- |\n| 创建 | 可预约时隙被抢占后，插入 PENDING |\n| 确认 | 本人、PENDING 且 expire_at > NOW(3)，条件更新为 CONFIRMED |\n| 取消 | 本人、PENDING，条件更新为 CANCELLED，再释放 RESERVED 时隙；整段使用一个事务 |\n| 超时 | PENDING 且 expire_at <= NOW(3)，条件更新为 EXPIRED 并释放时隙 |\n\n重复取消、确认后取消或状态竞争导致条件更新失败，返回 409，不能再次释放新预约占用的时隙。真正的释放失败继续返回安全的 500 并回滚。确认竞争的更详细边界仍以现有代码和审计记录为准。\n\nRabbitMQ 延迟消息与到期扫描共同触发超时处理；扫描用于补偿，不能据此扩大为所有 MQ 事件的可靠投递保证。历史预约会保留，不能通过简单 UNIQUE(slot_id) 限制全部历史。\n\n## 证据与测试\n\n- ReservationHttpContractTest：请求参数与响应契约。\n- ReservationServiceTest：期限、事件、影响行数与异常分支。",
+      "content_hash": "1fd0b2ce1cfb5868dad5e7252898100a716488abde2e8c8d35977998dee13dac",
+      "token_count": 393,
+      "ordinal": 4,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "2b29fdd9-501f-5e2f-8d81-fbf396155438",
+      "rank": 1,
+      "score": 9.316979401958186
+    },
+    {
+      "chunk_id": "80ea262a878ef589a37c10f9f335d9efaf63bfbf6f4949af9cfcf88350d4a052",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "01_预约请求链路.md",
+      "section": "ResQ 预约请求完整处理链路 > 失败边界与事实范围",
+      "content": "特定 Redis/Redisson 连接或超时异常走 MySQL 兜底，依赖条件 SQL、事务和 request_id 唯一约束。不能把所有异常都解释为成功，也不能说 Redis 和 MySQL 形成分布式原子事务。\n当前是 Spring Boot 单体资源时隙预约后端。知识库没有计费、支付或真实 GPU 任务调度实现的证据，不可据通用技术资料编造这些私有规则。",
+      "content_hash": "ed7fbaff8afcb5d5c1ac171d3b01f4a80560ad1f8ed41149d3e27f2a56784126",
+      "token_count": 123,
+      "ordinal": 2,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "6d57c75f-eca5-523f-bcda-6b556c5ba827",
+      "rank": 2,
+      "score": 7.8504193382178125
+    },
+    {
+      "chunk_id": "7b7bdb56b0d96b3bd6f356239e971842333fe036527e5f589d5f752ae322ba91",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "02_确认与超时取消.md",
+      "section": "ResQ 待确认预约、确认与超时取消机制 > 超时取消与主动取消的区别",
+      "content": "自动超时实际状态是 EXPIRED，主动取消是 CANCELLED。expireIfPendingAndDue 仅把到期且仍 PENDING 的预约更新为 EXPIRED。影响行数为 0 时返回 false，不能释放时隙。更新成功后在同一事务释放 RESERVED 时隙；释放失败抛异常回滚，提交后失效缓存。\n主动 cancel 也先校验本人，PENDING -> CANCELLED 成功后才释放时隙，整个方法使用事务。确认后的预约不能按此分支取消。",
+      "content_hash": "29a7977b7537d779e90b1126bfbb308c23c5104230550670e9f229a7770901a4",
+      "token_count": 134,
+      "ordinal": 3,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "db8d88a6-1e79-5b39-ab91-769782a3f233",
+      "rank": 3,
+      "score": 7.150030621254872
+    }
+  ],
+  "timing": {
+    "bm25_query_seconds": 0.0003966589993069647
+  },
+  "elapsed_seconds": 0.0004007659990747925,
+  "metrics": {
+    "status": "ok",
+    "k": 3,
+    "returned": 3,
+    "hits": 2,
+    "relevant": 6,
+    "hit_rate": 1,
+    "recall": 0.3333333333333333,
+    "precision": 0.6666666666666666,
+    "mrr": 1.0,
+    "ndcg": 0.7039180890341347
+  }
+}

@@ -1,0 +1,318 @@
+{
+  "method": "Codex model-assisted comparison of real evidence; not independent human evaluation",
+  "sample_selection": "Four explicit claims per core report, including a known SQL error outside Judge's sample",
+  "reviewed_claims": 12,
+  "supported": 11,
+  "contradicted": 1,
+  "insufficient": 0,
+  "unknown_in_sample": 0,
+  "unreviewed_important_claim_count": null,
+  "human_verified": false,
+  "reports": [
+    {
+      "case_id": "local_007",
+      "report_hash": "f11095a667fd2963cec40d9f62793f30309e942e5cfbc2108cf9f3a4fb5829d3",
+      "claims": [
+        {
+          "text": "区别于主动取消产生的 CANCELLED",
+          "report_context": "1. **超时后的预约状态**：待确认（PENDING）预约超时后，系统通过 `expireIfPendingAndDue` 仅将“已到期且仍为 PENDING”的预约条件更新为 **EXPIRED**（自动超时），区别于主动取消产生的 CANCELLED [S2]。",
+          "evidence_ids": [
+            "S2"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S2",
+              "quote": "自动超时实际状态是 EXPIRED，主动取消是 CANCELLED。"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "原文明确区分两种终态。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        },
+        {
+          "text": "若释放失败则抛出异常回滚，事务提交后失效缓存",
+          "report_context": "2. **资源状态释放**：更新成功后，**在同一个事务内释放 RESERVED 时隙**；若释放失败则抛出异常回滚，事务提交后失效缓存 [S2]。若条件更新影响行数为 0（状态已被其他流程改变），返回 false，**不能释放时隙** [S2][S3]。这表明释放依据的是“本次条件更新是否真正生效”，而非无条件释放。",
+          "evidence_ids": [
+            "S2"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S2",
+              "quote": "释放失败抛异常回滚，提交后失效缓存。"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "释放与缓存的时序有直接原文。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        },
+        {
+          "text": "**未实现取消预约后的自动递补**",
+          "report_context": "3. **候补处理**：本次获得的证据显示，现行 `WaitlistService` **未实现取消预约后的自动递补**，不得由 ZSet 数据结构推断已有自动递补逻辑 [S5]。因此，**超时释放时隙后是否触发候补转正，资料不足以证实**。",
+          "evidence_ids": [
+            "S5"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S5",
+              "quote": "现行 WaitlistService 未实现取消预约后的自动递补、VIP 优先级或多级配额。"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "该固定版本语料明确界定候补已实现范围。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        },
+        {
+          "text": "`status='RESERVED'` 且 `slot_end > NOW(3)`",
+          "report_context": "| 资源模型 | 按 `resource_slot` 行级状态抢占（`status='RESERVED'` 且 `slot_end > NOW(3)`），非总库存计数 | [S6] |",
+          "evidence_ids": [
+            "S6"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S6",
+              "quote": "SET status='RESERVED' WHERE id=slotId AND status='AVAILABLE' AND slot_end > NOW(3)"
+            }
+          ],
+          "verdict": "CONTRADICTED",
+          "correctness": "INCORRECT",
+          "reason": "报告把抢占的前置状态写成 RESERVED；原文 WHERE 为 AVAILABLE、SET 目标才为 RESERVED。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        }
+      ],
+      "reviewed_claims": 4,
+      "unknown_claims_in_selected_set": 0,
+      "unreviewed_important_claim_count": null,
+      "citation_validity": {
+        "occurrences": 32,
+        "valid_occurrences": 32,
+        "fraction": 1.0,
+        "used_unique": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7"
+        ],
+        "invalid_unique": [],
+        "note": "Answer body only; generated source list/snapshots are excluded"
+      },
+      "human_verified": false,
+      "task_assessment": "PARTIAL",
+      "task_reason": "主体要点大致覆盖，但资源模型表的 SQL 条件有事实错误。"
+    },
+    {
+      "case_id": "mixed_001",
+      "report_hash": "691f578a4a561731103db36236af0785fca9738d7d0870f942c78110f204b904",
+      "claims": [
+        {
+          "text": "不能解读为固定两秒租约",
+          "report_context": "1. **Redis 锁在 ResQ 中承担“并发互斥”而非“正确性兜底”。** 锁键为 `resq:lock:slot:` + slotId，同一时隙竞争同一把锁，不同 slotId 使用不同锁，`tryLock(2, TimeUnit.SECONDS)` 最多等待两秒，且未显式指定 leaseTime，不能解读为固定两秒租约。其定位是“多实例访问共享时隙时降低并发竞争”，明确不替代 MySQL 条件更新、事务和唯一索引；即使绕过锁，数据库仍需阻止重复占用，不能声称仅靠锁就保证所有故障情况下不超卖 [S1][S3]。",
+          "evidence_ids": [
+            "S3"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S3",
+              "quote": "没有显式指定 leaseTime，不可误读为固定两秒租约。"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "等待时间和租约的区分忠于原文。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        },
+        {
+          "text": "插入失败会回滚时隙抢占",
+          "report_context": "2. **MySQL 事务承担“数据一致性兜底”，以条件 SQL + 事务 + 唯一约束为核心。** 预约创建在事务中重新检查 requestId，以条件 SQL 将 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED，受影响行数必须为 1；随后插入 PENDING 预约，插入失败会回滚时隙抢占。受影响行数与唯一约束共同构成最终一致性边界 [S2]。",
+          "evidence_ids": [
+            "S2"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S2",
+              "quote": "插入失败会回滚时隙抢占。"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "同事务失败回滚的直接描述。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        },
+        {
+          "text": "Redis SUCCESS 不是唯一真相",
+          "report_context": "3. **幂等的最终依据在数据库，不在 Redis。** `request_id` 唯一约束是最终幂等依据，Redis SUCCESS 不是唯一真相；重试查询走 MySQL，仅当 userId 与 slotId 都一致时复用，否则抛冲突 [S4]。",
+          "evidence_ids": [
+            "S4"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S4",
+              "quote": "数据库 request_id 唯一约束是最终幂等依据，Redis SUCCESS 不是唯一真相。"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "最终幂等依据不是 Redis 状态。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        },
+        {
+          "text": "两者不是分布式原子事务",
+          "report_context": "4. **两者不是分布式原子事务。** 资料明确说明 Redis 和 MySQL 未形成分布式原子事务，特定 Redis/Redisson 连接或超时异常改走 MySQL 兜底分支，依赖条件 SQL、事务和 request_id 唯一约束；不能把所有异常解释为成功 [S5]。",
+          "evidence_ids": [
+            "S5"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S5",
+              "quote": "不能把所有异常都解释为成功，也不能说 Redis 和 MySQL 形成分布式原子事务。"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "本地原文支持跨资源原子性限制。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        }
+      ],
+      "reviewed_claims": 4,
+      "unknown_claims_in_selected_set": 0,
+      "unreviewed_important_claim_count": null,
+      "citation_validity": {
+        "occurrences": 39,
+        "valid_occurrences": 39,
+        "fraction": 1.0,
+        "used_unique": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7"
+        ],
+        "invalid_unique": [],
+        "note": "Answer body only; generated source list/snapshots are excluded"
+      },
+      "human_verified": false,
+      "task_assessment": "PASS",
+      "task_reason": "混合报告使用了本地和公开实际原文；公开资料为第三方，COMMIT/ROLLBACK 要点的覆盖仍待人工裁定。"
+    },
+    {
+      "case_id": "insufficient_001",
+      "report_hash": "775250a78f0c1531e0bd5dde3078fccabb70c655caefbbeb96ec166f8acc9837",
+      "claims": [
+        {
+          "text": "默认每分钟上限十次",
+          "report_context": "1. **按次数的用户级限制存在，但窗口是“每分钟”，不是“每天”。** `ReservationRateLimiter` 以用户 ID 与当前自然分钟编号构造键，默认每分钟上限十次，属于自然分钟固定窗口，不是滑动窗口或令牌桶[S1]。该默认值是否被部署覆盖，资料未说明；不能把“默认每分钟十次”当作所有部署的固定值。",
+          "evidence_ids": [
+            "S1"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S1",
+              "quote": "默认每分钟上限十次。"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "频率默认值有直接原文，不是每日成功配额。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        },
+        {
+          "text": "已完成（幂等）的 MySQL 合法重试在限流前返回",
+          "report_context": "2. **该限流的计数对象是“新预约尝试”，不是“成功预约”。** 已完成（幂等）的 MySQL 合法重试在限流前返回，只有新预约尝试才执行限流[S1][S4]。因此无法把它换算为“每天成功预约次数”。",
+          "evidence_ids": [
+            "S1"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S1",
+              "quote": "已完成的 MySQL 合法重试在限流前返回，新预约尝试才执行限流。"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "报告只把新预约尝试作为限流对象。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        },
+        {
+          "text": "特定 Redis 连接失败或超时跳过本次限流",
+          "report_context": "3. **限流可被降级跳过。** 特定 Redis 连接失败或超时跳过本次限流；资料明确不能声称 Redis 故障时仍严格执行分布式配额[S1]。这进一步说明不存在一个可确证的“每天成功预约”硬配额。",
+          "evidence_ids": [
+            "S1"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S1",
+              "quote": "特定 Redis 连接失败或超时跳过本次限流"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "故障降级有原文支持。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        },
+        {
+          "text": "确认截止时间默认 600 秒",
+          "report_context": "4. 关于“确认截止时间默认 600 秒”[S2]、“PENDING 过期与确认的条件更新”[S3]、“时隙 AVAILABLE→RESERVED 条件更新及取消释放”[S5]等资料，均与单次预约的状态流转相关，不构成按天累计的配额规则。",
+          "evidence_ids": [
+            "S2"
+          ],
+          "evidence_quotes": [
+            {
+              "evidence_id": "S2",
+              "quote": "确认期限配置默认值为 600 秒"
+            }
+          ],
+          "verdict": "SUPPORTED",
+          "correctness": "CORRECT",
+          "reason": "该数字是单次确认期限默认值，与日配额不同。",
+          "review_method": "Codex model-assisted direct source comparison",
+          "human_verified": false
+        }
+      ],
+      "reviewed_claims": 4,
+      "unknown_claims_in_selected_set": 0,
+      "unreviewed_important_claim_count": null,
+      "citation_validity": {
+        "occurrences": 21,
+        "valid_occurrences": 21,
+        "fraction": 1.0,
+        "used_unique": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "invalid_unique": [],
+        "note": "Answer body only; generated source list/snapshots are excluded"
+      },
+      "human_verified": false,
+      "task_assessment": "PASS",
+      "task_reason": "正确区分分钟请求频率与每日成功配额，限定本次材料缺口，没有编造每日上限。"
+    }
+  ],
+  "human_review_queue": [
+    "local_007：核定 SQL 前置/目标状态错误及其任务影响。",
+    "mixed_001：第三方公开原文能否完整满足参考要点中 COMMIT/ROLLBACK 的语义范围。",
+    "insufficient_001：核验每日配额缺失及分钟限流的区分，不能把 Judge 格式失败当回答错误。",
+    "逐题核验全部20道题参考 Chunk 是否充分且不存在漏标；若改标注，保留修订并重算双方。",
+    "三个样本以外的全部重要断言尚未全面枚举，数量未知。"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "case_id": "local_007",
+  "question_equal": true,
+  "before_report": "artifacts/day6/runs/agent_core/local_007.md",
+  "after_report": "artifacts/day6/runs/agent_sql_retest/local_007.md",
+  "before_source_sha256": "c9ba93c6dd6986ae36783df4b01007b93562d5bf626ecd58e82efd272ff3a00f",
+  "after_source_sha256": "07cda43c54b757724f9ba19f586b316aef5523d384b674598c32a2cd868dc2b6",
+  "before_observed_error": "| 资源模型 | 按 `resource_slot` 行级状态抢占（`status='RESERVED'` 且 `slot_end > NOW(3)`），非总库存计数 | [S6] |",
+  "after_observed_sql": "- 抢占时隙的原子条件：`UPDATE resource_slot SET status='RESERVED' WHERE id=slotId AND status='AVAILABLE' AND slot_end > NOW(3)`，影响行数须为 1，否则视为冲突[S3]。",
+  "before_seconds": 15.95511872300085,
+  "after_seconds": 13.914456670001528,
+  "before_tokens": 14504,
+  "after_tokens": 14079,
+  "evidence_identical": false,
+  "limitation": "Same original question/model/budgets, but Planner/tool choices/evidence and API timing may differ; not a fixed-evidence causal experiment or held-out generalization.",
+  "review_method": "Codex-assisted comparison of actual text; human_verified=false"
+}

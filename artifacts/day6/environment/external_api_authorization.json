@@ -1,0 +1,9 @@
+{
+  "destination": "api.deepseek.com",
+  "data_scope": "ResQ snippets, questions, generated reports for Agent and Judge evaluation",
+  "user_reply": "允许本次真实评测",
+  "max_model_attempts_across_day6": 48,
+  "buy_credits": false,
+  "initial_auto_review_rejection": "User authorization for sending local ResQ context to this endpoint was required; command was not executed.",
+  "resolution": "Explicit user authorization received in this chat before real API run."
+}

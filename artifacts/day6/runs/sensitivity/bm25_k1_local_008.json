@@ -1,0 +1,44 @@
+{
+  "case_id": "local_008",
+  "question": "用户连点两次预约，拿同一个请求号再来，ResQ 怎么避免重复下单？把这个号换给另一个人或另一个时段行吗？",
+  "query_style": "colloquial",
+  "category": "local",
+  "method": "bm25",
+  "k": 1,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "a71369a5ce3625fe8c1f3627c973d049adc2b693282aaa92792eb7f306815fd2",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "02_确认与超时取消.md",
+      "section": "ResQ 待确认预约、确认与超时取消机制 > 源码依据 1：ReservationService",
+      "content": "来源：`src/main/java/com/resq/service/ReservationService.java`，第 289—329 行，提交 `4384437e26c6cdb9231d3b7901abf07ae8a4832a`。\n\n```java\npublic Reservation confirm(\n            Long authenticatedUserId,\n            Long reservationId) {\n\n        // 1. 查询预约并校验用户归属\n        Reservation existing = findById(\n                authenticatedUserId,\n                reservationId);\n\n        // 2. 已经确认的预约，直接返回\n        if (\"CONFIRMED\".equals(existing.getStatus())) {\n            return existing;\n        }\n\n        // 3. MySQL 条件更新，尝试确认预约\n        int updated = reservationMapper\n                .confirmIfPendingAndNotExpired(\n                        reservationId,\n                        authenticatedUserId);\n\n        // 4. 更新失败，重新检查状态\n        if (updated != 1) {\n\n            Reservation latest = findById(\n                    authenticatedUserId,\n                    reservationId);\n\n            // 可能是另一个并发确认请求已经成功\n            if (\"CONFIRMED\".equals(latest.getStatus())) {\n                return latest;\n            }\n\n            throw new ReservationConflictException(\n                    \"预约已取消、已过期或超过确认期限，无法确认\");\n        }\n\n        // 5. 返回更新后的预约\n        return findById(authenticatedUserId, reservationId);\n    }\n```",
+      "content_hash": "5d61eee53c97b2eda2256022b76062bcf445ebd11711fc88ba0b6a32f15bc455",
+      "token_count": 307,
+      "ordinal": 5,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "97d77f5d-56bc-5e69-8046-a3625fe3ee6f",
+      "rank": 1,
+      "score": 12.711580530769178
+    }
+  ],
+  "timing": {
+    "bm25_query_seconds": 0.0005413229991972912
+  },
+  "elapsed_seconds": 0.0005446559989650268,
+  "metrics": {
+    "status": "ok",
+    "k": 1,
+    "returned": 1,
+    "hits": 0,
+    "relevant": 5,
+    "hit_rate": 0,
+    "recall": 0.0,
+    "precision": 0.0,
+    "mrr": 0.0,
+    "ndcg": 0.0
+  }
+}

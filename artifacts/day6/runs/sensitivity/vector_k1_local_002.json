@@ -1,0 +1,58 @@
+{
+  "case_id": "local_002",
+  "question": "ResQ confirmIfPendingAndNotExpired 的 SQL 条件是什么？与超时 EXPIRED 及主动 CANCELLED 如何区分？",
+  "query_style": "technical",
+  "category": "local",
+  "method": "vector",
+  "k": 1,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "7b7bdb56b0d96b3bd6f356239e971842333fe036527e5f589d5f752ae322ba91",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "02_确认与超时取消.md",
+      "section": "ResQ 待确认预约、确认与超时取消机制 > 超时取消与主动取消的区别",
+      "content": "自动超时实际状态是 EXPIRED，主动取消是 CANCELLED。expireIfPendingAndDue 仅把到期且仍 PENDING 的预约更新为 EXPIRED。影响行数为 0 时返回 false，不能释放时隙。更新成功后在同一事务释放 RESERVED 时隙；释放失败抛异常回滚，提交后失效缓存。\n主动 cancel 也先校验本人，PENDING -> CANCELLED 成功后才释放时隙，整个方法使用事务。确认后的预约不能按此分支取消。",
+      "content_hash": "29a7977b7537d779e90b1126bfbb308c23c5104230550670e9f229a7770901a4",
+      "token_count": 134,
+      "ordinal": 3,
+      "chunk_rule": "heading-token-v1",
+      "rank": 1,
+      "score": 0.63914156,
+      "point_id": "db8d88a6-1e79-5b39-ab91-769782a3f233"
+    }
+  ],
+  "timing": {
+    "embedding_calls": 1,
+    "embedding_probe_calls": 0,
+    "embedding_query_calls": 1,
+    "embedding_seconds": 0.0061461109999072505,
+    "model_load_seconds_including_probe_and_fingerprint": 0.0,
+    "embedding_query_seconds": 0.006272261000049184,
+    "qdrant_query_seconds_including_preflight": 0.01089963300000818,
+    "worker_seconds": 0.017175090999444365,
+    "model": "BAAI/bge-small-zh-v1.5",
+    "vector_name": "embedding_63e416f409398f815561fe2f",
+    "mode": "server",
+    "collection": "techresearch_day5_v1",
+    "top_k": 1,
+    "threshold": null,
+    "total_seconds": 0.017430660000172793
+  },
+  "elapsed_seconds": 0.017495709000286297,
+  "metrics": {
+    "status": "ok",
+    "k": 1,
+    "returned": 1,
+    "hits": 1,
+    "relevant": 7,
+    "hit_rate": 1,
+    "recall": 0.14285714285714285,
+    "precision": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+  }
+}

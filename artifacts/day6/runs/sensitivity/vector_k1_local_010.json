@@ -1,0 +1,58 @@
+{
+  "case_id": "local_010",
+  "question": "ResQ 已经把一个可用时段占住，随后写预约记录失败了，会不会一直占着？它怎样判断这个时段能不能抢？",
+  "query_style": "colloquial",
+  "category": "local",
+  "method": "vector",
+  "k": 1,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "8281b783f91402e5e69ba9a90f25fb5f57b3544af95a35b6d9fa4702843fd82d",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "04_MySQL事务与条件更新.md",
+      "section": "ResQ MySQL 事务、时隙条件更新与状态流转 > 同一个数据库事务",
+      "content": "ReservationService.create 标记 @Transactional，抢占时隙与插入 PENDING 预约在同一事务内。插入失败或没有回填主键抛异常，回滚抢占。应用事件与缓存失效登记发生在该业务链路中，但 Redis/MQ 发送与 MySQL 不是一个原子提交。",
+      "content_hash": "b35dccaae7ae681765758a4450c04be89ed022a0b3eb39ebc44bcde47906e1e9",
+      "token_count": 83,
+      "ordinal": 2,
+      "chunk_rule": "heading-token-v1",
+      "rank": 1,
+      "score": 0.70497406,
+      "point_id": "74b38695-ec06-581b-b1ec-18005ad17055"
+    }
+  ],
+  "timing": {
+    "embedding_calls": 1,
+    "embedding_probe_calls": 0,
+    "embedding_query_calls": 1,
+    "embedding_seconds": 0.008286593001685105,
+    "model_load_seconds_including_probe_and_fingerprint": 0.0,
+    "embedding_query_seconds": 0.008415558000706369,
+    "qdrant_query_seconds_including_preflight": 0.009952828000677982,
+    "worker_seconds": 0.01837005999914254,
+    "model": "BAAI/bge-small-zh-v1.5",
+    "vector_name": "embedding_63e416f409398f815561fe2f",
+    "mode": "server",
+    "collection": "techresearch_day5_v1",
+    "top_k": 1,
+    "threshold": null,
+    "total_seconds": 0.018575797001176397
+  },
+  "elapsed_seconds": 0.018599675000587013,
+  "metrics": {
+    "status": "ok",
+    "k": 1,
+    "returned": 1,
+    "hits": 1,
+    "relevant": 5,
+    "hit_rate": 1,
+    "recall": 0.2,
+    "precision": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+  }
+}

@@ -22,17 +22,26 @@ def _worker(connection, settings):
                 cold = embedder is None
                 calls = embedder.calls if embedder is not None else 0
                 seconds = embedder.seconds if embedder is not None else 0.0
+                load_started = time.perf_counter()
                 if cold:
                     embedder = Embedder(settings)
+                model_load_seconds = time.perf_counter() - load_started if cold else 0.0
                 if store is None:
                     store = VectorStore(settings, embedder.dimension, embedder.vector_name)
+                query_started = time.perf_counter()
                 vector = embedder.query(request["query"])
+                embedding_query_seconds = time.perf_counter() - query_started
+                qdrant_started = time.perf_counter()
                 hits = store.query(vector, top_k=request["top_k"], filters=request["filters"])
+                qdrant_seconds = time.perf_counter() - qdrant_started
                 connection.send({"results": hits, "metrics": {
                     "embedding_calls": embedder.calls - calls,
                     "embedding_probe_calls": int(cold),
                     "embedding_query_calls": 1,
                     "embedding_seconds": embedder.seconds - seconds,
+                    "model_load_seconds_including_probe_and_fingerprint": model_load_seconds,
+                    "embedding_query_seconds": embedding_query_seconds,
+                    "qdrant_query_seconds_including_preflight": qdrant_seconds,
                     "worker_seconds": time.monotonic() - started,
                     "model": settings.model, "vector_name": embedder.vector_name,
                     "mode": settings.mode, "collection": settings.collection,

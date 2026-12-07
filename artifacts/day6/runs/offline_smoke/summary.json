@@ -1,0 +1,406 @@
+{
+  "bm25@3": {
+    "planned": 12,
+    "evaluated": 12,
+    "failed": 0,
+    "no_ground_truth": 0,
+    "coverage": 1.0,
+    "macro": {
+      "hit_rate": 0.9166666666666666,
+      "recall": 0.3603174603174603,
+      "precision": 0.5555555555555556,
+      "mrr": 0.8194444444444444,
+      "ndcg": 0.6157499595975786
+    },
+    "hit_fraction": [
+      11,
+      12
+    ],
+    "per_case_basis": [
+      {
+        "case_id": "local_001",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 2,
+        "relevant": 7,
+        "hit_rate": 1,
+        "recall": 0.2857142857142857,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg": 0.7653606369886217
+      },
+      {
+        "case_id": "local_002",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 2,
+        "relevant": 7,
+        "hit_rate": 1,
+        "recall": 0.2857142857142857,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg": 0.7653606369886217
+      },
+      {
+        "case_id": "local_003",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 2,
+        "relevant": 2,
+        "hit_rate": 1,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg": 0.9197207891481876
+      },
+      {
+        "case_id": "local_004",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 3,
+        "relevant": 5,
+        "hit_rate": 1,
+        "recall": 0.6,
+        "precision": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      },
+      {
+        "case_id": "local_005",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 2,
+        "relevant": 7,
+        "hit_rate": 1,
+        "recall": 0.2857142857142857,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg": 0.7039180890341347
+      },
+      {
+        "case_id": "local_006",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 1,
+        "relevant": 4,
+        "hit_rate": 1,
+        "recall": 0.25,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0,
+        "ndcg": 0.46927872602275644
+      },
+      {
+        "case_id": "local_007",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 2,
+        "relevant": 6,
+        "hit_rate": 1,
+        "recall": 0.3333333333333333,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg": 0.7039180890341347
+      },
+      {
+        "case_id": "local_008",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 1,
+        "relevant": 5,
+        "hit_rate": 1,
+        "recall": 0.2,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5,
+        "ndcg": 0.2960819109658652
+      },
+      {
+        "case_id": "local_009",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 2,
+        "relevant": 6,
+        "hit_rate": 1,
+        "recall": 0.3333333333333333,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg": 0.7653606369886217
+      },
+      {
+        "case_id": "local_010",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 0,
+        "relevant": 5,
+        "hit_rate": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      },
+      {
+        "case_id": "local_011",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 1,
+        "relevant": 4,
+        "hit_rate": 1,
+        "recall": 0.25,
+        "precision": 0.3333333333333333,
+        "mrr": 0.3333333333333333,
+        "ndcg": 0.23463936301137822
+      },
+      {
+        "case_id": "local_012",
+        "status": "ok",
+        "k": 3,
+        "returned": 3,
+        "hits": 2,
+        "relevant": 4,
+        "hit_rate": 1,
+        "recall": 0.5,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0,
+        "ndcg": 0.7653606369886217
+      }
+    ],
+    "failure_penalized_macro": {
+      "hit_rate": 0.9166666666666666,
+      "recall": 0.3603174603174603,
+      "precision": 0.5555555555555555,
+      "mrr": 0.8194444444444445,
+      "ndcg": 0.6157499595975786
+    },
+    "latency_seconds": {
+      "n": 12,
+      "mean": 0.0003485465837608596,
+      "median": 0.0002881595009966986,
+      "max": 0.0009373329994559754,
+      "p95": 0.0006572961001438668,
+      "p99": 0.0008813256195935541,
+      "percentile_note": "empirical interpolation; small samples do not characterize production tails"
+    },
+    "by_style": {
+      "technical": {
+        "planned": 6,
+        "evaluated": 6,
+        "failed": 0,
+        "no_ground_truth": 0,
+        "coverage": 1.0,
+        "macro": {
+          "hit_rate": 1,
+          "recall": 0.4511904761904762,
+          "precision": 0.6666666666666666,
+          "mrr": 1.0,
+          "ndcg": 0.7706064796970536
+        },
+        "hit_fraction": [
+          6,
+          6
+        ],
+        "per_case_basis": [
+          {
+            "case_id": "local_001",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 2,
+            "relevant": 7,
+            "hit_rate": 1,
+            "recall": 0.2857142857142857,
+            "precision": 0.6666666666666666,
+            "mrr": 1.0,
+            "ndcg": 0.7653606369886217
+          },
+          {
+            "case_id": "local_002",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 2,
+            "relevant": 7,
+            "hit_rate": 1,
+            "recall": 0.2857142857142857,
+            "precision": 0.6666666666666666,
+            "mrr": 1.0,
+            "ndcg": 0.7653606369886217
+          },
+          {
+            "case_id": "local_003",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 2,
+            "relevant": 2,
+            "hit_rate": 1,
+            "recall": 1.0,
+            "precision": 0.6666666666666666,
+            "mrr": 1.0,
+            "ndcg": 0.9197207891481876
+          },
+          {
+            "case_id": "local_004",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 3,
+            "relevant": 5,
+            "hit_rate": 1,
+            "recall": 0.6,
+            "precision": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          },
+          {
+            "case_id": "local_005",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 2,
+            "relevant": 7,
+            "hit_rate": 1,
+            "recall": 0.2857142857142857,
+            "precision": 0.6666666666666666,
+            "mrr": 1.0,
+            "ndcg": 0.7039180890341347
+          },
+          {
+            "case_id": "local_006",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 1,
+            "relevant": 4,
+            "hit_rate": 1,
+            "recall": 0.25,
+            "precision": 0.3333333333333333,
+            "mrr": 1.0,
+            "ndcg": 0.46927872602275644
+          }
+        ],
+        "failure_penalized_macro": {
+          "hit_rate": 1.0,
+          "recall": 0.4511904761904762,
+          "precision": 0.6666666666666666,
+          "mrr": 1.0,
+          "ndcg": 0.7706064796970536
+        }
+      },
+      "colloquial": {
+        "planned": 6,
+        "evaluated": 6,
+        "failed": 0,
+        "no_ground_truth": 0,
+        "coverage": 1.0,
+        "macro": {
+          "hit_rate": 0.8333333333333334,
+          "recall": 0.26944444444444443,
+          "precision": 0.4444444444444444,
+          "mrr": 0.6388888888888888,
+          "ndcg": 0.4608934394981036
+        },
+        "hit_fraction": [
+          5,
+          6
+        ],
+        "per_case_basis": [
+          {
+            "case_id": "local_007",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 2,
+            "relevant": 6,
+            "hit_rate": 1,
+            "recall": 0.3333333333333333,
+            "precision": 0.6666666666666666,
+            "mrr": 1.0,
+            "ndcg": 0.7039180890341347
+          },
+          {
+            "case_id": "local_008",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 1,
+            "relevant": 5,
+            "hit_rate": 1,
+            "recall": 0.2,
+            "precision": 0.3333333333333333,
+            "mrr": 0.5,
+            "ndcg": 0.2960819109658652
+          },
+          {
+            "case_id": "local_009",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 2,
+            "relevant": 6,
+            "hit_rate": 1,
+            "recall": 0.3333333333333333,
+            "precision": 0.6666666666666666,
+            "mrr": 1.0,
+            "ndcg": 0.7653606369886217
+          },
+          {
+            "case_id": "local_010",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 0,
+            "relevant": 5,
+            "hit_rate": 0,
+            "recall": 0.0,
+            "precision": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0
+          },
+          {
+            "case_id": "local_011",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 1,
+            "relevant": 4,
+            "hit_rate": 1,
+            "recall": 0.25,
+            "precision": 0.3333333333333333,
+            "mrr": 0.3333333333333333,
+            "ndcg": 0.23463936301137822
+          },
+          {
+            "case_id": "local_012",
+            "status": "ok",
+            "k": 3,
+            "returned": 3,
+            "hits": 2,
+            "relevant": 4,
+            "hit_rate": 1,
+            "recall": 0.5,
+            "precision": 0.6666666666666666,
+            "mrr": 1.0,
+            "ndcg": 0.7653606369886217
+          }
+        ],
+        "failure_penalized_macro": {
+          "hit_rate": 0.8333333333333334,
+          "recall": 0.26944444444444443,
+          "precision": 0.4444444444444444,
+          "mrr": 0.638888888888889,
+          "ndcg": 0.4608934394981035
+        }
+      }
+    }
+  }
+}

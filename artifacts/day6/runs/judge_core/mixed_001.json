@@ -1,0 +1,254 @@
+{
+  "status": "ok",
+  "judgment": {
+    "claims": [
+      {
+        "text": "**Redis 锁在 ResQ 中承担“并发互斥”而非“正确性兜底”。** 锁键为 `resq:lock:slot:` + slotId，同一时隙竞争同一把锁，不同 slotId 使用不同锁，`tryLock(2, TimeUnit.SECONDS)` 最多等待两秒，且未显式指定 leaseTime，不能解读为固定两秒租约。其定位是“多实例访问共享时隙时降低并发竞争”，明确不替代 MySQL 条件更新、事务和唯一索引；即使绕过锁，数据库仍需阻止重复占用，不能声称仅靠锁就保证所有故障情况下不超卖 [S1][S3]。",
+        "requires_citation": true,
+        "evidence_ids": [
+          "S1",
+          "S3"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "S1",
+            "quote": "锁在多实例访问共享时隙时降低并发竞争；它不替代 MySQL 条件更新、事务和唯一索引。"
+          },
+          {
+            "evidence_id": "S3",
+            "quote": "tryLock(2, TimeUnit.SECONDS) 等待最多两秒；没有显式指定 leaseTime，不可误读为固定两秒租约。"
+          }
+        ],
+        "verdict": "SUPPORTED",
+        "correctness": "CORRECT",
+        "reason": "S1 与 S3 原文共同支持锁的互斥定位、键粒度与两秒等待/非固定租约的区分。"
+      },
+      {
+        "text": "**MySQL 事务承担“数据一致性兜底”，以条件 SQL + 事务 + 唯一约束为核心。** 预约创建在事务中重新检查 requestId，以条件 SQL 将 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED，受影响行数必须为 1；随后插入 PENDING 预约，插入失败会回滚时隙抢占。受影响行数与唯一约束共同构成最终一致性边界 [S2]。",
+        "requires_citation": true,
+        "evidence_ids": [
+          "S2"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "S2",
+            "quote": "ReservationService.create 在事务中重新检查 requestId，以条件 SQL 把 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED。受影响行数必须为 1。"
+          },
+          {
+            "evidence_id": "S2",
+            "quote": "插入 PENDING 预约并设置 expireAt；插入失败会回滚时隙抢占。"
+          }
+        ],
+        "verdict": "SUPPORTED",
+        "correctness": "CORRECT",
+        "reason": "S2 原文支持事务内条件更新、影响行数必须为 1 以及插入失败回滚。"
+      },
+      {
+        "text": "**两者不是分布式原子事务。** 资料明确说明 Redis 和 MySQL 未形成分布式原子事务，特定 Redis/Redisson 连接或超时异常改走 MySQL 兜底分支，依赖条件 SQL、事务和 request_id 唯一约束；不能把所有异常解释为成功 [S5]。",
+        "requires_citation": true,
+        "evidence_ids": [
+          "S5"
+        ],
+        "quotes": [
+          {
+            "evidence_id": "S5",
+            "quote": "特定 Redis/Redisson 连接或超时异常走 MySQL 兜底，依赖条件 SQL、事务和 request_id 唯一约束。不能把所有异常都解释为成功，也不能说 Redis 和 MySQL 形成分布式原子事务。"
+          }
+        ],
+        "verdict": "SUPPORTED",
+        "correctness": "CORRECT",
+        "reason": "S5 原文直接支持非分布式原子事务、特定故障降级与不将异常一概视为成功。"
+      }
+    ],
+    "points": [
+      {
+        "index": 0,
+        "status": "COVERED",
+        "report_quote": "锁键为 `resq:lock:slot:` + slotId，同一时隙竞争同一把锁，不同 slotId 使用不同锁，`tryLock(2, TimeUnit.SECONDS)` 最多等待两秒，且未显式指定 leaseTime，不能解读为固定两秒租约。",
+        "reason": "完整覆盖时隙级锁、两秒等待与等待时间不等于固定租约三点。"
+      },
+      {
+        "index": 1,
+        "status": "COVERED",
+        "report_quote": "预约创建在事务中重新检查 requestId，以条件 SQL 将 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED，受影响行数必须为 1；随后插入 PENDING 预约，插入失败会回滚时隙抢占。受影响行数与唯一约束共同构成最终一致性边界 [S2]。",
+        "reason": "覆盖条件更新阻止重复占用、事务回滚和 request_id 唯一约束幂等。"
+      },
+      {
+        "index": 2,
+        "status": "COVERED",
+        "report_quote": "**两者不是分布式原子事务。** 资料明确说明 Redis 和 MySQL 未形成分布式原子事务，特定 Redis/Redisson 连接或超时异常改走 MySQL 兜底分支，依赖条件 SQL、事务和 request_id 唯一约束；不能把所有异常解释为成功 [S5]。",
+        "reason": "同时覆盖不替代事务、非分布式原子提交与特定故障降级。"
+      },
+      {
+        "index": 3,
+        "status": "COVERED",
+        "report_quote": "公开资料强调锁只保证临界区互斥、不保证业务结果正确，需同时改多表或依赖唯一约束时应交给数据库约束与事务 [S7]。",
+        "reason": "引用 S7 实际公开原文解释互斥 vs 数据库事务，并声明私有实现仅由本地证据支持；未展开 COMMIT/ROLLBACK 字面但方向一致。"
+      }
+    ],
+    "relevance": "HIGH",
+    "insufficiency": "PASS",
+    "false_refusal": false,
+    "overall": "PASS",
+    "limitations": [
+      "公开资料为第三方博客，仅用于通用原理对照，不证明 ResQ 私有实现。",
+      "锁租约时长与续期行为、确认竞争的细化边界、取消/超时缓存副作用未获证据，报告已如实标注。"
+    ]
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "usage": {
+        "prompt_tokens": 9881,
+        "completion_tokens": 1006,
+        "total_tokens": 10887,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 9369
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "message": {
+          "role": "assistant",
+          "content": "{\"claims\":[{\"text\":\"**Redis 锁在 ResQ 中承担“并发互斥”而非“正确性兜底”。** 锁键为 `resq:lock:slot:` + slotId，同一时隙竞争同一把锁，不同 slotId 使用不同锁，`tryLock(2, TimeUnit.SECONDS)` 最多等待两秒，且未显式指定 leaseTime，不能解读为固定两秒租约。\",\"requires_citation\":true,\"evidence_ids\":[\"S1\",\"S3\"],\"quotes\":[{\"evidence_id\":\"S3\",\"quote\":\"tryLock(2, TimeUnit.SECONDS) 等待最多两秒；没有显式指定 leaseTime，不可误读为固定两秒租约。\"},{\"evidence_id\":\"S1\",\"quote\":\"锁在多实例访问共享时隙时降低并发竞争；它不替代 MySQL 条件更新、事务和唯一索引。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"本地原文支持按 slotId 加锁、最多等待两秒，且两秒等待不等于固定租约。\"},{\"text\":\"预约创建在事务中重新检查 requestId，以条件 SQL 将 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED，受影响行数必须为 1；随后插入 PENDING 预约，插入失败会回滚时隙抢占。\",\"requires_citation\":true,\"evidence_ids\":[\"S2\"],\"quotes\":[{\"evidence_id\":\"S2\",\"quote\":\"ReservationService.create 在事务中重新检查 requestId，以条件 SQL 把 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED。受影响行数必须为 1。\"},{\"evidence_id\":\"S2\",\"quote\":\"插入 PENDING 预约并设置 expireAt；插入失败会回滚时隙抢占。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"原文完整描述事务内条件更新、影响行数与回滚。\"},{\"text\":\"资料明确说明 Redis 和 MySQL 未形成分布式原子事务，特定 Redis/Redisson 连接或超时异常改走 MySQL 兜底分支，依赖条件 SQL、事务和 request_id 唯一约束；不能把所有异常解释为成功 [S5]。\",\"requires_citation\":true,\"evidence_ids\":[\"S5\"],\"quotes\":[{\"evidence_id\":\"S5\",\"quote\":\"特定 Redis/Redisson 连接或超时异常走 MySQL 兜底，依赖条件 SQL、事务和 request_id 唯一约束。不能把所有异常都解释为成功，也不能说 Redis 和 MySQL 形成分布式原子事务。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"原文一致，且限定了特定异常类型。\"}],\"points\":[{\"index\":0,\"status\":\"COVERED\",\"report_quote\":\"锁键为 `resq:lock:slot:` + slotId，同一时隙竞争同一把锁，不同 slotId 使用不同锁，`tryLock(2, TimeUnit.SECONDS)` 最多等待两秒，且未显式指定 leaseTime，不能解读为固定两秒租约。\",\"reason\":\"覆盖时隙级锁、两秒等待与不等于固定租约。\"},{\"index\":1,\"status\":\"COVERED\",\"report_quote\":\"预约创建在事务中重新检查 requestId，以条件 SQL 将 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED，受影响行数必须为 1；随后插入 PENDING 预约，插入失败会回滚时隙抢占。\",\"reason\":\"覆盖条件更新、事务回滚；request_id 唯一约束幂等另在第3条结论中说明。\"},{\"index\":2,\"status\":\"COVERED\",\"report_quote\":\"资料明确说明 Redis 和 MySQL 未形成分布式原子事务，特定 Redis/Redisson 连接或超时异常改走 MySQL 兜底分支\",\"reason\":\"覆盖不替代事务、非分布式原子与特定故障降级。\"},{\"index\":3,\"status\":\"COVERED\",\"report_quote\":\"公开资料强调锁只保证临界区互斥、不保证业务结果正确，需同时改多表或依赖唯一约束时应交给数据库约束与事务 [S7]。\",\"reason\":\"引用了公开原文说明互斥与数据库事务，并声明私有实现仅以本地证据为准。\"}],\"relevance\":\"HIGH\",\"insufficiency\":\"PASS\",\"false_refusal\":false,\"overall\":\"PASS\",\"limitations\":[\"公开资料为第三方博客，仅作通用原理对照，不构成 ResQ 私有实现证据。\",\"锁租约实际时长与续期行为、确认竞争细节本次材料未证实。\"]}"
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 9881,
+          "completion_tokens": 1006,
+          "total_tokens": 10887,
+          "prompt_tokens_details": {
+            "cached_tokens": 512
+          },
+          "prompt_cache_hit_tokens": 512,
+          "prompt_cache_miss_tokens": 9369
+        }
+      },
+      "model": "deepseek-flash",
+      "status": "failed",
+      "error_type": "ValueError",
+      "error": "Judge attributed evidence not actually cited by this claim",
+      "seconds": 4.037452665999808
+    },
+    {
+      "attempt": 2,
+      "usage": {
+        "prompt_tokens": 9906,
+        "completion_tokens": 1217,
+        "total_tokens": 11123,
+        "prompt_tokens_details": {
+          "cached_tokens": 9728
+        },
+        "prompt_cache_hit_tokens": 9728,
+        "prompt_cache_miss_tokens": 178
+      },
+      "response": {
+        "model": "deepseek-flash",
+        "message": {
+          "role": "assistant",
+          "content": "{\"claims\":[{\"text\":\"**Redis 锁在 ResQ 中承担“并发互斥”而非“正确性兜底”。** 锁键为 `resq:lock:slot:` + slotId，同一时隙竞争同一把锁，不同 slotId 使用不同锁，`tryLock(2, TimeUnit.SECONDS)` 最多等待两秒，且未显式指定 leaseTime，不能解读为固定两秒租约。其定位是“多实例访问共享时隙时降低并发竞争”，明确不替代 MySQL 条件更新、事务和唯一索引；即使绕过锁，数据库仍需阻止重复占用，不能声称仅靠锁就保证所有故障情况下不超卖 [S1][S3]。\",\"requires_citation\":true,\"evidence_ids\":[\"S1\",\"S3\"],\"quotes\":[{\"evidence_id\":\"S1\",\"quote\":\"锁在多实例访问共享时隙时降低并发竞争；它不替代 MySQL 条件更新、事务和唯一索引。\"},{\"evidence_id\":\"S3\",\"quote\":\"tryLock(2, TimeUnit.SECONDS) 等待最多两秒；没有显式指定 leaseTime，不可误读为固定两秒租约。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"S1 与 S3 原文共同支持锁的互斥定位、键粒度与两秒等待/非固定租约的区分。\"},{\"text\":\"**MySQL 事务承担“数据一致性兜底”，以条件 SQL + 事务 + 唯一约束为核心。** 预约创建在事务中重新检查 requestId，以条件 SQL 将 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED，受影响行数必须为 1；随后插入 PENDING 预约，插入失败会回滚时隙抢占。受影响行数与唯一约束共同构成最终一致性边界 [S2]。\",\"requires_citation\":true,\"evidence_ids\":[\"S2\"],\"quotes\":[{\"evidence_id\":\"S2\",\"quote\":\"ReservationService.create 在事务中重新检查 requestId，以条件 SQL 把 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED。受影响行数必须为 1。\"},{\"evidence_id\":\"S2\",\"quote\":\"插入 PENDING 预约并设置 expireAt；插入失败会回滚时隙抢占。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"S2 原文支持事务内条件更新、影响行数必须为 1 以及插入失败回滚。\"},{\"text\":\"**两者不是分布式原子事务。** 资料明确说明 Redis 和 MySQL 未形成分布式原子事务，特定 Redis/Redisson 连接或超时异常改走 MySQL 兜底分支，依赖条件 SQL、事务和 request_id 唯一约束；不能把所有异常解释为成功 [S5]。\",\"requires_citation\":true,\"evidence_ids\":[\"S5\"],\"quotes\":[{\"evidence_id\":\"S5\",\"quote\":\"特定 Redis/Redisson 连接或超时异常走 MySQL 兜底，依赖条件 SQL、事务和 request_id 唯一约束。不能把所有异常都解释为成功，也不能说 Redis 和 MySQL 形成分布式原子事务。\"}],\"verdict\":\"SUPPORTED\",\"correctness\":\"CORRECT\",\"reason\":\"S5 原文直接支持非分布式原子事务、特定故障降级与不将异常一概视为成功。\"}],\"points\":[{\"index\":0,\"status\":\"COVERED\",\"report_quote\":\"锁键为 `resq:lock:slot:` + slotId，同一时隙竞争同一把锁，不同 slotId 使用不同锁，`tryLock(2, TimeUnit.SECONDS)` 最多等待两秒，且未显式指定 leaseTime，不能解读为固定两秒租约。\",\"reason\":\"完整覆盖时隙级锁、两秒等待与等待时间不等于固定租约三点。\"},{\"index\":1,\"status\":\"COVERED\",\"report_quote\":\"预约创建在事务中重新检查 requestId，以条件 SQL 将 AVAILABLE 且 slot_end > NOW(3) 的时隙更新为 RESERVED，受影响行数必须为 1；随后插入 PENDING 预约，插入失败会回滚时隙抢占。受影响行数与唯一约束共同构成最终一致性边界 [S2]。\",\"reason\":\"覆盖条件更新阻止重复占用、事务回滚和 request_id 唯一约束幂等。\"},{\"index\":2,\"status\":\"COVERED\",\"report_quote\":\"**两者不是分布式原子事务。** 资料明确说明 Redis 和 MySQL 未形成分布式原子事务，特定 Redis/Redisson 连接或超时异常改走 MySQL 兜底分支，依赖条件 SQL、事务和 request_id 唯一约束；不能把所有异常解释为成功 [S5]。\",\"reason\":\"同时覆盖不替代事务、非分布式原子提交与特定故障降级。\"},{\"index\":3,\"status\":\"COVERED\",\"report_quote\":\"公开资料强调锁只保证临界区互斥、不保证业务结果正确，需同时改多表或依赖唯一约束时应交给数据库约束与事务 [S7]。\",\"reason\":\"引用 S7 实际公开原文解释互斥 vs 数据库事务，并声明私有实现仅由本地证据支持；未展开 COMMIT/ROLLBACK 字面但方向一致。\"}],\"relevance\":\"HIGH\",\"insufficiency\":\"PASS\",\"false_refusal\":false,\"overall\":\"PASS\",\"limitations\":[\"公开资料为第三方博客，仅用于通用原理对照，不证明 ResQ 私有实现。\",\"锁租约时长与续期行为、确认竞争的细化边界、取消/超时缓存副作用未获证据，报告已如实标注。\"]}"
+        },
+        "finish_reason": "stop",
+        "usage": {
+          "prompt_tokens": 9906,
+          "completion_tokens": 1217,
+          "total_tokens": 11123,
+          "prompt_tokens_details": {
+            "cached_tokens": 9728
+          },
+          "prompt_cache_hit_tokens": 9728,
+          "prompt_cache_miss_tokens": 178
+        }
+      },
+      "model": "deepseek-flash",
+      "status": "ok",
+      "seconds": 5.003891573000146
+    }
+  ],
+  "quality": {
+    "reviewed_claims": 3,
+    "unknown_claims": 0,
+    "supported_claims": 3,
+    "contradicted_claims": 0,
+    "insufficient_claims": 0,
+    "faithfulness_sample_fraction": [
+      3,
+      3
+    ],
+    "citation_support_sample_fraction": [
+      3,
+      3
+    ],
+    "citation_coverage_sample_fraction": [
+      3,
+      3
+    ],
+    "correctness_sample_fraction": [
+      3,
+      3
+    ],
+    "completeness_fraction": [
+      4,
+      4
+    ],
+    "unknown_points": 0,
+    "scope": "Key-claim sample only; total important claims and unreviewed remainder are UNKNOWN"
+  },
+  "api_usage": {
+    "attempts": 2,
+    "fields": {
+      "prompt_tokens": {
+        "known_sum": 19787,
+        "known_requests": 2,
+        "unknown_requests": 0
+      },
+      "completion_tokens": {
+        "known_sum": 2223,
+        "known_requests": 2,
+        "unknown_requests": 0
+      },
+      "total_tokens": {
+        "known_sum": 22010,
+        "known_requests": 2,
+        "unknown_requests": 0
+      },
+      "prompt_cache_hit_tokens": {
+        "known_sum": 10240,
+        "known_requests": 2,
+        "unknown_requests": 0
+      },
+      "prompt_cache_miss_tokens": {
+        "known_sum": 9547,
+        "known_requests": 2,
+        "unknown_requests": 0
+      }
+    },
+    "actual_cost": null,
+    "cost_note": "No verified billing tariff for the configured endpoint; unreported attempts may be billed"
+  },
+  "case_id": "mixed_001",
+  "elapsed_seconds": 9.042235805000018,
+  "citation_validity": {
+    "occurrences": 39,
+    "valid_occurrences": 39,
+    "fraction": 1.0,
+    "used_unique": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7"
+    ],
+    "invalid_unique": [],
+    "note": "Answer body only; generated source list/snapshots are excluded"
+  },
+  "report_hash": "691f578a4a561731103db36236af0785fca9738d7d0870f942c78110f204b904",
+  "agent_record_hash": "cdc674f7c0ee0e9286f1e09a56c275f5061a0a26b82efe0268a4957a4e4bab5f",
+  "human_verified": false,
+  "review_method": "DeepSeek API LLM-as-a-Judge; no independent human review",
+  "unreviewed_important_claim_count": null
+}

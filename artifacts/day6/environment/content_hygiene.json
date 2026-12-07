@@ -1,0 +1,6 @@
+{
+  "new_artifacts_scanned": 250,
+  "credential_pattern_hits": 0,
+  "broken_local_document_links": 0,
+  "note": "Pattern scan only; .env and credentials were never read by this check"
+}

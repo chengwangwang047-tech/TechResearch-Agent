@@ -1,0 +1,58 @@
+{
+  "case_id": "local_011",
+  "question": "ResQ 什么情况下才能排候补？同一个人重复排队会不会插队，页面上的第几名怎么算？",
+  "query_style": "colloquial",
+  "category": "local",
+  "method": "vector",
+  "k": 1,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "21a612c843eb037a59b78409cd167f8482097a554feed08e9791d51cd40a1099",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "07_候补与资源状态.md",
+      "section": "ResQ 候补队列、排名与资源状态 > Lua 原子排队与去重",
+      "content": "waitlist_join.lua 先 ZSCORE 判断是否已在队列；已有用户返回 0 且不改变排名。新用户 INCR 序号，以序号作为 ZSet score，ZADD NX 加入。等待集合和序号键都设置与时隙剩余时间对应的 TTL。\n候补键为 resq:waitlist:slot:slotId，序号键为 resq:waitlist:seq:slotId。按递增序号先到先排。查询 ZRANK 是零起始，展示时加一。",
+      "content_hash": "26737d8615a05445c3d9baaa32fb7eb1d035572668d98e9a0747b732125e1489",
+      "token_count": 139,
+      "ordinal": 2,
+      "chunk_rule": "heading-token-v1",
+      "rank": 1,
+      "score": 0.6469058,
+      "point_id": "43a7f27a-f8dc-5bf8-8d46-eb4a2030a7d4"
+    }
+  ],
+  "timing": {
+    "embedding_calls": 1,
+    "embedding_probe_calls": 0,
+    "embedding_query_calls": 1,
+    "embedding_seconds": 0.007527091000156361,
+    "model_load_seconds_including_probe_and_fingerprint": 0.0,
+    "embedding_query_seconds": 0.007667182000659523,
+    "qdrant_query_seconds_including_preflight": 0.00940459600133181,
+    "worker_seconds": 0.017076583999369177,
+    "model": "BAAI/bge-small-zh-v1.5",
+    "vector_name": "embedding_63e416f409398f815561fe2f",
+    "mode": "server",
+    "collection": "techresearch_day5_v1",
+    "top_k": 1,
+    "threshold": null,
+    "total_seconds": 0.017278739000175847
+  },
+  "elapsed_seconds": 0.01730094999948051,
+  "metrics": {
+    "status": "ok",
+    "k": 1,
+    "returned": 1,
+    "hits": 1,
+    "relevant": 4,
+    "hit_rate": 1,
+    "recall": 0.25,
+    "precision": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "case_id": "local_006",
+  "question": "ResQ ReservationRateLimiter 是固定窗口、滑动窗口还是令牌桶？键、默认限额、TTL 和合法重试路径是什么？",
+  "query_style": "technical",
+  "category": "local",
+  "method": "bm25",
+  "k": 3,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "1b3ec5e4339ea89e55c9749c86cf0977d7918fd59ed09a3b9f9e52b8b6a357cb",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "08_缓存与限流.md",
+      "section": "ResQ 缓存、限流与工程一致性边界 > 用户级固定窗口限流",
+      "content": "ReservationRateLimiter 用用户 ID 与当前自然分钟编号构造键 rate:reservation:user:userId:minute。Lua 执行检查计数、INCR、首次 EXPIRE，键 TTL 120 秒，默认每分钟上限十次。是自然分钟固定窗口，不是滑动窗口或令牌桶。\n已完成的 MySQL 合法重试在限流前返回，新预约尝试才执行限流。特定 Redis 连接失败或超时跳过本次限流，保留业务降级；不能声称 Redis 故障仍严格执行分布式配额。",
+      "content_hash": "cc2be1a312efd4138a6c86c8b933a84384174156ec579d918aa32e5368055dde",
+      "token_count": 150,
+      "ordinal": 3,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "48c51197-4cc3-54ef-b83d-128cf2e2f20b",
+      "rank": 1,
+      "score": 35.22583510366595
+    },
+    {
+      "chunk_id": "c9f4e483bff01b1e921bd32ce31aa15f9c91533e64ff8e1c5b9527b49e9af325",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "05_requestId幂等.md",
+      "section": "ResQ requestId 幂等机制与 Redis 请求状态 > Redis PROCESSING 与 SUCCESS",
+      "content": "ReservationRequestStateStore 的键是 request:requestId。PROCESSING 值包含 ownerToken、userId、slotId，SET NX 登记，TTL 为三分钟。SUCCESS 值包含 reservationId、userId、slotId，TTL 为二十四小时。ownerToken 是每次处理生成的 UUID。",
+      "content_hash": "0e44d81884b65b202a8363c8e6e15d03b49d0d12d31510908503e652272cb76e",
+      "token_count": 58,
+      "ordinal": 2,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "4f04896f-6a22-590c-b260-557cd63ce896",
+      "rank": 2,
+      "score": 9.6701047520773
+    },
+    {
+      "chunk_id": "421942b35e9c4fadfc320706f371e807b3b0f409042fbdff66d2f201edd68c47",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "08_缓存与限流.md",
+      "section": "ResQ 缓存、限流与工程一致性边界 > 时隙缓存",
+      "content": "ResourceSlotCache 键为 resource:resourceId:slots:date。null 是 miss，空列表 [] 仍是 hit。使用 Spring ObjectMapper 保留时间类型支持。TTL 五分钟，加 0 到 60 秒随机抖动，缓解同时过期；不能声称解决所有缓存一致性问题。",
+      "content_hash": "32b802671f8391bcec4b7468ef5c87f107db3cd9a6472ee3b7bb19ba07983bb7",
+      "token_count": 80,
+      "ordinal": 1,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "c61d37be-3dd5-5700-86b1-1c0738acd378",
+      "rank": 3,
+      "score": 8.739038668307817
+    }
+  ],
+  "timing": {
+    "bm25_query_seconds": 0.0004063419983140193
+  },
+  "elapsed_seconds": 0.0004118190008739475,
+  "metrics": {
+    "status": "ok",
+    "k": 3,
+    "returned": 3,
+    "hits": 1,
+    "relevant": 4,
+    "hit_rate": 1,
+    "recall": 0.25,
+    "precision": 0.3333333333333333,
+    "mrr": 1.0,
+    "ndcg": 0.46927872602275644
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "run_dir": "artifacts/day6/runs/sensitivity",
+  "summary": {
+    "bm25@1": {
+      "planned": 12,
+      "evaluated": 12,
+      "failed": 0,
+      "no_ground_truth": 0,
+      "coverage": 1.0,
+      "macro": {
+        "hit_rate": 0.75,
+        "recall": 0.1634920634920635,
+        "precision": 0.75,
+        "mrr": 0.75,
+        "ndcg": 0.75
+      },
+      "hit_fraction": [
+        9,
+        12
+      ],
+      "failure_penalized_macro": {
+        "hit_rate": 0.75,
+        "recall": 0.1634920634920635,
+        "precision": 0.75,
+        "mrr": 0.75,
+        "ndcg": 0.75
+      },
+      "latency_seconds": {
+        "n": 12,
+        "mean": 0.000400418833578442,
+        "median": 0.00034610149941727286,
+        "max": 0.0008619100008218084,
+        "p95": 0.0007132477505365385,
+        "p99": 0.0008321775507647546,
+        "percentile_note": "empirical interpolation; small samples do not characterize production tails"
+      }
+    },
+    "bm25@3": {
+      "planned": 12,
+      "evaluated": 12,
+      "failed": 0,
+      "no_ground_truth": 0,
+      "coverage": 1.0,
+      "macro": {
+        "hit_rate": 0.9166666666666666,
+        "recall": 0.3603174603174603,
+        "precision": 0.5555555555555556,
+        "mrr": 0.8194444444444444,
+        "ndcg": 0.6157499595975786
+      },
+      "hit_fraction": [
+        11,
+        12
+      ],
+      "failure_penalized_macro": {
+        "hit_rate": 0.9166666666666666,
+        "recall": 0.3603174603174603,
+        "precision": 0.5555555555555555,
+        "mrr": 0.8194444444444445,
+        "ndcg": 0.6157499595975786
+      },
+      "latency_seconds": {
+        "n": 12,
+        "mean": 0.0003443659164380127,
+        "median": 0.00032791600006021326,
+        "max": 0.0005504939999809721,
+        "p95": 0.0005361164497116988,
+        "p99": 0.0005476184899271175,
+        "percentile_note": "empirical interpolation; small samples do not characterize production tails"
+      }
+    },
+    "bm25@5": {
+      "planned": 12,
+      "evaluated": 12,
+      "failed": 0,
+      "no_ground_truth": 0,
+      "coverage": 1.0,
+      "macro": {
+        "hit_rate": 1,
+        "recall": 0.4579365079365079,
+        "precision": 0.45,
+        "mrr": 0.8402777777777778,
+        "ndcg": 0.5598859604726181
+      },
+      "hit_fraction": [
+        12,
+        12
+      ],
+      "failure_penalized_macro": {
+        "hit_rate": 1.0,
+        "recall": 0.4579365079365079,
+        "precision": 0.45,
+        "mrr": 0.8402777777777778,
+        "ndcg": 0.5598859604726181
+      },
+      "latency_seconds": {
+        "n": 12,
+        "mean": 0.0002709793332845341,
+        "median": 0.00025587149957573274,
+        "max": 0.0004158629999437835,
+        "p95": 0.0003609339498325425,
+        "p99": 0.00040487718992153536,
+        "percentile_note": "empirical interpolation; small samples do not characterize production tails"
+      }
+    },
+    "bm25@10": {
+      "planned": 12,
+      "evaluated": 12,
+      "failed": 0,
+      "no_ground_truth": 0,
+      "coverage": 1.0,
+      "macro": {
+        "hit_rate": 1,
+        "recall": 0.6140873015873016,
+        "precision": 0.31666666666666665,
+        "mrr": 0.8402777777777778,
+        "ndcg": 0.6062661242663797
+      },
+      "hit_fraction": [
+        12,
+        12
+      ],
+      "failure_penalized_macro": {
+        "hit_rate": 1.0,
+        "recall": 0.6140873015873015,
+        "precision": 0.31666666666666665,
+        "mrr": 0.8402777777777778,
+        "ndcg": 0.6062661242663797
+      },
+      "latency_seconds": {
+        "n": 12,
+        "mean": 0.00026356783367494546,
+        "median": 0.00024588850010331953,
+        "max": 0.00038335700082825497,
+        "p95": 0.00035859050112776455,
+        "p99": 0.0003784037008881569,
+        "percentile_note": "empirical interpolation; small samples do not characterize production tails"
+      }
+    },
+    "vector@1": {
+      "planned": 12,
+      "evaluated": 12,
+      "failed": 0,
+      "no_ground_truth": 0,
+      "coverage": 1.0,
+      "macro": {
+        "hit_rate": 0.8333333333333334,
+        "recall": 0.1871031746031746,
+        "precision": 0.8333333333333334,
+        "mrr": 0.8333333333333334,
+        "ndcg": 0.8333333333333334
+      },
+      "hit_fraction": [
+        10,
+        12
+      ],
+      "failure_penalized_macro": {
+        "hit_rate": 0.8333333333333334,
+        "recall": 0.1871031746031746,
+        "precision": 0.8333333333333334,
+        "mrr": 0.8333333333333334,
+        "ndcg": 0.8333333333333334
+      },
+      "latency_seconds": {
+        "n": 12,
+        "mean": 0.019659276416708355,
+        "median": 0.018676495000363502,
+        "max": 0.029285362999871722,
+        "p95": 0.024680866400649388,
+        "p99": 0.028364463680027263,
+        "percentile_note": "empirical interpolation; small samples do not characterize production tails"
+      }
+    },
+    "vector@3": {
+      "planned": 12,
+      "evaluated": 12,
+      "failed": 0,
+      "no_ground_truth": 0,
+      "coverage": 1.0,
+      "macro": {
+        "hit_rate": 0.9166666666666666,
+        "recall": 0.3248015873015873,
+        "precision": 0.5277777777777778,
+        "mrr": 0.875,
+        "ndcg": 0.6097554401499661
+      },
+      "hit_fraction": [
+        11,
+        12
+      ],
+      "failure_penalized_macro": {
+        "hit_rate": 0.9166666666666666,
+        "recall": 0.3248015873015873,
+        "precision": 0.5277777777777778,
+        "mrr": 0.875,
+        "ndcg": 0.6097554401499661
+      },
+      "latency_seconds": {
+        "n": 12,
+        "mean": 0.02029831258323611,
+        "median": 0.01866717749999225,
+        "max": 0.030570708000595914,
+        "p95": 0.02931812369979525,
+        "p99": 0.030320191140435784,
+        "percentile_note": "empirical interpolation; small samples do not characterize production tails"
+      }
+    },
+    "vector@5": {
+      "planned": 12,
+      "evaluated": 12,
+      "failed": 0,
+      "no_ground_truth": 0,
+      "coverage": 1.0,
+      "macro": {
+        "hit_rate": 0.9166666666666666,
+        "recall": 0.3952380952380952,
+        "precision": 0.4,
+        "mrr": 0.875,
+        "ndcg": 0.5318420993042797
+      },
+      "hit_fraction": [
+        11,
+        12
+      ],
+      "failure_penalized_macro": {
+        "hit_rate": 0.9166666666666666,
+        "recall": 0.3952380952380952,
+        "precision": 0.39999999999999997,
+        "mrr": 0.875,
+        "ndcg": 0.5318420993042797
+      },
+      "latency_seconds": {
+        "n": 12,
+        "mean": 0.020641022083206433,
+        "median": 0.01867579499958083,
+        "max": 0.033615659000133746,
+        "p95": 0.030972587799260504,
+        "p99": 0.0330870447599591,
+        "percentile_note": "empirical interpolation; small samples do not characterize production tails"
+      }
+    },
+    "vector@10": {
+      "planned": 12,
+      "evaluated": 12,
+      "failed": 0,
+      "no_ground_truth": 0,
+      "coverage": 1.0,
+      "macro": {
+        "hit_rate": 1,
+        "recall": 0.653968253968254,
+        "precision": 0.325,
+        "mrr": 0.8869047619047619,
+        "ndcg": 0.6298803499242642
+      },
+      "hit_fraction": [
+        12,
+        12
+      ],
+      "failure_penalized_macro": {
+        "hit_rate": 1.0,
+        "recall": 0.653968253968254,
+        "precision": 0.325,
+        "mrr": 0.8869047619047619,
+        "ndcg": 0.6298803499242642
+      },
+      "latency_seconds": {
+        "n": 12,
+        "mean": 0.020626176500172733,
+        "median": 0.0181908550002845,
+        "max": 0.04706749900105933,
+        "p95": 0.031901787451079126,
+        "p99": 0.044034356691063314,
+        "percentile_note": "empirical interpolation; small samples do not characterize production tails"
+      }
+    }
+  }
+}

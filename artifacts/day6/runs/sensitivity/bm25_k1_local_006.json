@@ -1,0 +1,44 @@
+{
+  "case_id": "local_006",
+  "question": "ResQ ReservationRateLimiter 是固定窗口、滑动窗口还是令牌桶？键、默认限额、TTL 和合法重试路径是什么？",
+  "query_style": "technical",
+  "category": "local",
+  "method": "bm25",
+  "k": 1,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "1b3ec5e4339ea89e55c9749c86cf0977d7918fd59ed09a3b9f9e52b8b6a357cb",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "08_缓存与限流.md",
+      "section": "ResQ 缓存、限流与工程一致性边界 > 用户级固定窗口限流",
+      "content": "ReservationRateLimiter 用用户 ID 与当前自然分钟编号构造键 rate:reservation:user:userId:minute。Lua 执行检查计数、INCR、首次 EXPIRE，键 TTL 120 秒，默认每分钟上限十次。是自然分钟固定窗口，不是滑动窗口或令牌桶。\n已完成的 MySQL 合法重试在限流前返回，新预约尝试才执行限流。特定 Redis 连接失败或超时跳过本次限流，保留业务降级；不能声称 Redis 故障仍严格执行分布式配额。",
+      "content_hash": "cc2be1a312efd4138a6c86c8b933a84384174156ec579d918aa32e5368055dde",
+      "token_count": 150,
+      "ordinal": 3,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "48c51197-4cc3-54ef-b83d-128cf2e2f20b",
+      "rank": 1,
+      "score": 35.22583510366595
+    }
+  ],
+  "timing": {
+    "bm25_query_seconds": 0.0008582259997638175
+  },
+  "elapsed_seconds": 0.0008619100008218084,
+  "metrics": {
+    "status": "ok",
+    "k": 1,
+    "returned": 1,
+    "hits": 1,
+    "relevant": 4,
+    "hit_rate": 1,
+    "recall": 0.25,
+    "precision": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "kind": "judge",
+  "created_at": "2026-12-07T18:48:11.596614+08:00",
+  "config": {
+    "agent_run": "/home/colaminos/workspace/ai/TechResearch-Agent/artifacts/day6/runs/agent_core",
+    "cases_hash": "a82c3d403bf8f584510eedd33d4c5e40f776d1185a418c6eba4f355f8490a785",
+    "prompt_version": "resq-judge-v1",
+    "prompt_hash": "69e9cab82893bb08707f2751aa249640e688e5f2d97a64e208173ef31ef72361",
+    "timeout": 120.0,
+    "max_attempts": 2,
+    "max_total_model_attempts": 6
+  },
+  "environment": {
+    "python": "3.12.3",
+    "packages": {
+      "jieba": "0.42.1",
+      "rank-bm25": "0.2.2",
+      "fastembed": "0.9.1",
+      "qdrant-client": "1.20.0",
+      "httpx": "0.29.0",
+      "langgraph": "1.2.25"
+    },
+    "git_head": "a94b1e9163253ab889c5cb309796af3dc37009e0",
+    "code_hash": "b0b4671687bff8cbf0949e4968ab93af93b5c56ebffeb89f8d576228adf22757"
+  }
+}

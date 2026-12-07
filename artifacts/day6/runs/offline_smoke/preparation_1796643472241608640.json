@@ -1,0 +1,18 @@
+{
+  "bm25": {
+    "build_seconds": 0.31170638500043424,
+    "config": {
+      "tokenizer": "nfkc-jieba-HMM-false-identifiers-casefold-v1",
+      "dictionary_sha256": "7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8",
+      "k1": 1.5,
+      "b": 0.75,
+      "epsilon": 0.25,
+      "text_fields": [
+        "content"
+      ],
+      "no_match": "return_empty",
+      "stopwords": null,
+      "tie_break": "chunk_id ascending"
+    }
+  }
+}

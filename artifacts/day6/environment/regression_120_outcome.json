@@ -1,0 +1,12 @@
+{
+  "source": "Earlier generated delivery_summary before final code review",
+  "tests": {
+    "before": 76,
+    "after": 120,
+    "new": 44,
+    "elapsed_seconds": 2.128,
+    "skipped": 0,
+    "log": "artifacts/day6/environment/regression_final.log"
+  },
+  "note": "Outcome metadata retained; final full regression log now represents 121 tests."
+}

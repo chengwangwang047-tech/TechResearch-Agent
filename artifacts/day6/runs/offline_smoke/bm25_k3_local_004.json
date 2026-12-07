@@ -1,0 +1,74 @@
+{
+  "case_id": "local_004",
+  "question": "ResQ requestId 幂等的最终依据是什么？PROCESSING、SUCCESS、ownerToken 和 Lua 比较各自起什么作用？",
+  "query_style": "technical",
+  "category": "local",
+  "method": "bm25",
+  "k": 3,
+  "experiment_type": "offline_retrieval_no_generative_API",
+  "manifest_hash": "21a323f356d4e5205d557e0495e8ca7f1562c6446a81e616956ae82e8b40d9ac",
+  "status": "ok",
+  "results": [
+    {
+      "chunk_id": "8ddaa17c77ad92b4275ba7b005add6c080de0af8e3af0e70348f08370427bc5b",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "05_requestId幂等.md",
+      "section": "ResQ requestId 幂等机制与 Redis 请求状态 > requestId 的身份与最终依据",
+      "content": "requestId 非空且最长 100 字符。ReservationService.findExistingForRetry 查 MySQL，已有记录仅在 userId 与 slotId 都一致时复用；不同用户或时隙复用同一 requestId 抛冲突。数据库 request_id 唯一约束是最终幂等依据，Redis SUCCESS 不是唯一真相。",
+      "content_hash": "e748cf309c517c4ba2cc035e09846a4393e2a293e4b80cac5b0b4dc73a8e38aa",
+      "token_count": 75,
+      "ordinal": 1,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "5e9c2698-2867-57ea-9eb8-5b34e0339445",
+      "rank": 1,
+      "score": 17.360603808103242
+    },
+    {
+      "chunk_id": "c9f4e483bff01b1e921bd32ce31aa15f9c91533e64ff8e1c5b9527b49e9af325",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "05_requestId幂等.md",
+      "section": "ResQ requestId 幂等机制与 Redis 请求状态 > Redis PROCESSING 与 SUCCESS",
+      "content": "ReservationRequestStateStore 的键是 request:requestId。PROCESSING 值包含 ownerToken、userId、slotId，SET NX 登记，TTL 为三分钟。SUCCESS 值包含 reservationId、userId、slotId，TTL 为二十四小时。ownerToken 是每次处理生成的 UUID。",
+      "content_hash": "0e44d81884b65b202a8363c8e6e15d03b49d0d12d31510908503e652272cb76e",
+      "token_count": 58,
+      "ordinal": 2,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "4f04896f-6a22-590c-b260-557cd63ce896",
+      "rank": 2,
+      "score": 15.877333894092732
+    },
+    {
+      "chunk_id": "4a2218176552aa32df0c8c9f2910eafcf4571c965586471b5214823a42352d82",
+      "project": "ResQ",
+      "version": "resq-4384437-day5-v1",
+      "source": "05_requestId幂等.md",
+      "section": "ResQ requestId 幂等机制与 Redis 请求状态 > 所有者校验与结果不确定",
+      "content": "markSuccess 和 releaseProcessing 使用 Lua 比较完整 PROCESSING 值，匹配当前所有者后才设置 SUCCESS 或删除。MySQL 可能已经提交时要先回查，不能盲目删除 PROCESSING 或直接重复创建；无法确认时保留原异常与 TTL。\n重复键异常处理在 ReservationService 事务代理退出并完成回滚后回查历史，避免在已经失败的事务内假装恢复。",
+      "content_hash": "0fdce6a1ef1636be38f1749035bd94cb6dfec2840bafafccf6f1dbda299c8020",
+      "token_count": 112,
+      "ordinal": 3,
+      "chunk_rule": "heading-token-v1",
+      "point_id": "cf431ef4-9653-5027-98e5-2d3477a6be0e",
+      "rank": 3,
+      "score": 12.126893237633181
+    }
+  ],
+  "timing": {
+    "bm25_query_seconds": 0.00021701199875678867
+  },
+  "elapsed_seconds": 0.00022347800040734,
+  "metrics": {
+    "status": "ok",
+    "k": 3,
+    "returned": 3,
+    "hits": 3,
+    "relevant": 5,
+    "hit_rate": 1,
+    "recall": 0.6,
+    "precision": 1.0,
+    "mrr": 1.0,
+    "ndcg": 1.0
+  }
+}

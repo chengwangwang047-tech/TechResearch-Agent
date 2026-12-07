@@ -1,8 +1,29 @@
-# TechResearch Agent · Day 5
+# TechResearch Agent · Day 6
 
 基于 DeepSeek Function Calling 与 LangGraph 的技术研究 Agent。它可自主选择网页 Search/Fetch 或只读本地 RAG，统一保存 Evidence、引用编号、原文快照与运行预算。ResQ 是第一批测试语料，检索模块与业务项目解耦。
 
-## 本次实际状态
+## Day 6 评测与学习
+
+已冻结 **8 篇文档、50 个 Chunk、20 道题**（本地12、混合4、信息不足4），使用同一 Chunk 集合比较 BM25 与真实 Docker Qdrant。12道本地题 Top-3：两方命中均11/12，BM25 Recall 36.03%、向量32.48%；独立 RRF 开发集复测12/12、Recall40.08%。固定题集和断言核验为模型辅助，待人工复核。
+
+已执行三类真实 Agent 任务，另有一次 SQL 提示修正复测和一次无本地RAG消融，共5次端到端执行、3个唯一问题；Agent与Judge合计37次真实模型请求，未核实费率时费用记未知。Judge核心2份成功、1份因逐字摘录失败记UNKNOWN；额外核验发现原报告SQL前置/目标状态错误，原始数据和修正后报告均保留。最终121项回归通过（原76+新增45）。
+
+- [真实评测报告](docs/Day6_Evaluation_Report.md)：逐题指标、原始数据路径、失败分析、优化/消融、局限与完整命令。
+- [源码学习指南](docs/Day6_Evaluation_Learning_Guide.md)：6.1—6.9，11个源码小节、44道专项选择题及分离答案、20道面试题。
+- [源码汇总](docs/Day6_Source_Code_Overview.md)：可直接上传普通ChatGPT学习的实际代码与真实结果。
+- [机器可读交付摘要](artifacts/day6/delivery_summary.json) 与 [12条断言核验](artifacts/day6/assertion_audit.json)。
+
+```bash
+# 只跑本地BM25，不调用生成API
+.venv/bin/python -m evaluation.runner retrieval --methods bm25
+# 已有Qdrant与本地模型缓存时，比较两方
+HF_HUB_OFFLINE=1 .venv/bin/python -m evaluation.runner retrieval --ks 3
+.venv/bin/python -m evaluation.runner --help
+```
+
+真实Agent和Judge需显式选择子命令与case-id，使用现有DeepSeek配置及相应数据发送授权。每个run预算独立；本次另行核对总37/48上限。默认新建run_id，已保存结果不自动重发，源码/配置变化须新建运行目录。RRF目前只作为独立评测方案，正常Agent仍用原向量工具。
+
+## Day 5 部署与原有能力
 
 当前已完成 Docker Qdrant、RAG 与真实 Agent 验收：八篇语料、五十个片段，重复导入仍五十个 Point；仅重启本项目 Qdrant 容器后数据保留，REST、健康端点、Dashboard 均通过，76 项回归测试通过。Embedding 实测五百一十二维、五百一十二 Token 上限。
 
@@ -152,4 +173,4 @@ RAG_MODE=local python -m scripts.verify_qdrant --reopen
 
 语料再生成入口：`python -m scripts.build_resq_corpus`，要求本机 `/home/colaminos/resq` 仍为固定干净提交；部署使用已有八篇 Markdown 无需再访问原 ResQ 项目。Day 6 可用 `ingest.json` 的 Chunk manifest 标注参考证据，独立 Retriever 返回 rank/score/ID，关键词基线可直接复用 content。
 
-当前不包含自动增量更新、BM25、Rerank、FastAPI、多 Agent、MCP、长期记忆和自动语义支持校验。
+当前不包含自动增量更新、Rerank、FastAPI、多 Agent、MCP和长期记忆。Day 6新增独立BM25/RRF与断言级模型辅助评审；语义判定仍须人工复核，不构成自动正确性保证。

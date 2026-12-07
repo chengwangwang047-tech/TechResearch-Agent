@@ -1,0 +1,13 @@
+{
+  "initial_tests": 76,
+  "final_tests": 121,
+  "new_tests": 45,
+  "module_counts": {
+    "test_agent.py": 20,
+    "test_evaluation.py": 45,
+    "test_rag.py": 30,
+    "test_reliability.py": 26
+  },
+  "log": "artifacts/day6/environment/regression_final.log",
+  "method": "Mock/fault injection/in-memory Qdrant; distinct from real API evaluation"
+}
